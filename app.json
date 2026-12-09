@@ -15,11 +15,12 @@
           "location",
           "audio"
         ]
-      }
+      },
+      "bundleIdentifier": "run.arielle.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B1510",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,10 +31,30 @@
         "ACCESS_COARSE_LOCATION",
         "ACCESS_BACKGROUND_LOCATION",
         "FOREGROUND_SERVICE"
-      ]
+      ],
+      "package": "run.arielle.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Arielle",
+      "themeColor": "#0B1510",
+      "backgroundColor": "#0B1510",
+      "description": "Stories that run with you. Arielle tells you the history of the places you run past."
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Arielle uses your location during a run to tell you about the places you pass."
+        }
+      ]
+    ],
+    "scheme": "arielle",
+    "backgroundColor": "#0B1510",
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }

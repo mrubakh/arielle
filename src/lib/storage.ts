@@ -1,0 +1,82 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useState } from 'react';
+
+export type Settings = {
+  units: 'mi' | 'km';
+  /** Speech rate, 0.8 to 1.2. */
+  rate: number;
+  length: 'auto' | 'short' | 'long';
+  onboarded: boolean;
+};
+
+export type RunRecord = {
+  id: string;
+  routeId: string;
+  title: string;
+  date: string;
+  mode: 'live' | 'demo' | 'explore';
+  distanceM: number;
+  durationS: number;
+  stories: string[];
+};
+
+const SETTINGS_KEY = 'arielle.settings.v1';
+const RUNS_KEY = 'arielle.runs.v1';
+
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', onboarded: false };
+
+let cache: Settings | null = null;
+const listeners = new Set<(s: Settings) => void>();
+
+export async function loadSettings(): Promise<Settings> {
+  if (cache) return cache;
+  try {
+    const raw = await AsyncStorage.getItem(SETTINGS_KEY);
+    cache = { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
+  } catch {
+    cache = { ...DEFAULT_SETTINGS };
+  }
+  return cache!;
+}
+
+export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const next = { ...(await loadSettings()), ...patch };
+  cache = next;
+  listeners.forEach((l) => l(next));
+  await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function useSettings(): [Settings | null, (patch: Partial<Settings>) => void] {
+  const [s, setS] = useState<Settings | null>(cache);
+  useEffect(() => {
+    loadSettings().then(setS);
+    listeners.add(setS);
+    return () => {
+      listeners.delete(setS);
+    };
+  }, []);
+  const update = useCallback((patch: Partial<Settings>) => {
+    saveSettings(patch);
+  }, []);
+  return [s, update];
+}
+
+export async function loadRuns(): Promise<RunRecord[]> {
+  try {
+    const raw = await AsyncStorage.getItem(RUNS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveRun(run: RunRecord): Promise<void> {
+  const runs = await loadRuns();
+  await AsyncStorage.setItem(RUNS_KEY, JSON.stringify([run, ...runs].slice(0, 200)));
+}
+
+export async function deleteRun(id: string): Promise<void> {
+  const runs = await loadRuns();
+  await AsyncStorage.setItem(RUNS_KEY, JSON.stringify(runs.filter((r) => r.id !== id)));
+}

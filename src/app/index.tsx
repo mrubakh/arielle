@@ -1,0 +1,141 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect, router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useContentWidth } from '../lib/layout';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { RouteMap } from '../components/RouteMap';
+import { Card } from '../components/ui';
+import { ROUTES } from '../data/routes';
+import { formatShortDistance } from '../lib/geo';
+import { useSettings } from '../lib/storage';
+import { colors, radius, type } from '../theme';
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return 'Late run?';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+export default function Home() {
+  const [settings] = useSettings();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const w = useContentWidth();
+  if (!settings) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (!settings.onboarded) return <Redirect href="/onboarding" />;
+  const loop = ROUTES[0];
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, alignItems: 'center' }}
+    >
+      <View style={{ width: w, paddingHorizontal: 20 }}>
+        <View style={styles.topBar}>
+          <Text style={type.label}>{greeting()}</Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TopLink label="Journal" onPress={() => router.push('/journal')} />
+            <TopLink label="Settings" onPress={() => router.push('/settings')} />
+          </View>
+        </View>
+        <Text style={[type.hero, { marginTop: 8 }]} accessibilityRole="header">
+          Arielle
+        </Text>
+        <Text style={[type.dim, { fontSize: 17, marginTop: 4 }]}>Stories that run with you.</Text>
+
+        {/* Hero: demo run */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Watch a demo run of the Central Park loop"
+          onPress={() => router.push({ pathname: '/run', params: { mode: 'demo', route: loop.id } })}
+          style={({ pressed }) => [{ marginTop: 24, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
+        >
+          <LinearGradient colors={['#20402C', '#0F1E15']} style={styles.hero}>
+            <View style={{ flex: 1, justifyContent: 'space-between' }}>
+              <View>
+                <Text style={[type.label, { color: colors.accent }]}>Try it now</Text>
+                <Text style={[type.h1, { marginTop: 6 }]}>Hear a demo run</Text>
+                <Text style={[type.dim, { marginTop: 6 }]}>
+                  Sit back and watch a sped-up lap of Central Park, with every story told as you would hear it.
+                </Text>
+              </View>
+              <View style={styles.playPill}>
+                <Text style={styles.playText}>▶  Start demo</Text>
+              </View>
+            </View>
+            <RouteMap route={loop} width={110} height={190} compact />
+          </LinearGradient>
+        </Pressable>
+
+        {/* Explore anywhere */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Explore anywhere. Hear stories about the places around you."
+          onPress={() => router.push({ pathname: '/run', params: { mode: 'explore' } })}
+          style={({ pressed }) => [{ marginTop: 14, opacity: pressed ? 0.9 : 1 }]}
+        >
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={styles.compass}>
+              <Text style={{ fontSize: 26, color: colors.accent }}>✦</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={type.h2}>Explore anywhere</Text>
+              <Text style={type.dim}>Any street, any city. Arielle tells you about the places you pass.</Text>
+            </View>
+            <Text style={{ color: colors.textDim, fontSize: 22 }}>›</Text>
+          </Card>
+        </Pressable>
+
+        <Text style={[type.label, { marginTop: 30, marginBottom: 10 }]}>Story routes</Text>
+        {ROUTES.map((r) => (
+          <Pressable
+            key={r.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${r.name}. ${r.stories.length} stories.`}
+            onPress={() => router.push({ pathname: '/route/[id]', params: { id: r.id } })}
+            style={({ pressed }) => [{ marginBottom: 12, opacity: pressed ? 0.9 : 1 }]}
+          >
+            <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+              <View style={styles.thumb}>
+                <RouteMap route={r} width={64} height={84} compact />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={type.h2}>{r.name}</Text>
+                <Text style={[type.dim, { marginTop: 2 }]}>
+                  {formatShortDistance(r.officialM, settings.units)} · {r.stories.length} stories
+                </Text>
+                <Text style={[type.dim, { marginTop: 6, fontSize: 14 }]} numberOfLines={2}>
+                  {r.blurb}
+                </Text>
+              </View>
+            </Card>
+          </Pressable>
+        ))}
+        <Text style={[type.dim, { textAlign: 'center', marginTop: 18, fontSize: 13, color: colors.textFaint }]}>
+          More cities and race courses are on the way.
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+function TopLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={10} style={styles.topLink}>
+      <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  topLink: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.bgCard, borderWidth: 1, borderColor: colors.line },
+  hero: { borderRadius: radius.lg, padding: 20, flexDirection: 'row', gap: 10, minHeight: 230, borderWidth: 1, borderColor: '#2E5038' },
+  playPill: { alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, marginTop: 16 },
+  playText: { color: colors.bg, fontWeight: '800', fontSize: 16 },
+  compass: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
+  thumb: { width: 72, height: 92, borderRadius: radius.md, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center' },
+});

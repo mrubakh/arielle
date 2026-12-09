@@ -19,9 +19,27 @@ Expo (iOS, Android and web from one codebase), web hosted free on Vercel. Domain
 
 Closest competitors: Wayfind (on a waitlist), VoiceMap, Autio.
 
+## What's in the app
+- **Demo run:** a sped-up lap of Central Park with every story narrated, so anyone can try it from the couch, including on the web.
+- **Story routes:** The Full Loop (12 stories), The Reservoir (5) and Heart of the Park (6), each with a map, story previews and a one-tap start.
+- **Explore Anywhere:** live stories from Wikipedia about the places within 500 m of you, in any city.
+- **Pace-aware narration:** each story has a short and a long version, and Arielle picks the one that ends before the next landmark.
+- **Run screen:** live distance, time and pace, an animated route map, captions for every story, replay, skip, pause.
+- **Run summary and Journal:** stories heard, stats, one-tap share.
+- **Settings:** miles or kilometers, voice speed, story length.
+
+See [docs/PLAN.md](docs/PLAN.md) for the plan and the challenges that shaped it.
+
 ## Run it
 ```bash
 npm install
-npx expo start      # scan the QR code with Expo Go on your phone (free)
-npx expo start --web
+npx expo start          # scan the QR code with the free Expo Go app
+npx expo start --web    # or open it in a browser
 ```
+
+## Deploy the website for free
+Import the repo into Vercel. `vercel.json` already builds the web version and serves it.
+
+## Known limits
+- Narration stops when the phone locks in Expo Go. Background narration needs a development build (`eas build --profile development`) and a background location task.
+- Story coordinates are approximate and should be checked on a real run.
