@@ -18,3 +18,10 @@ A running storyteller. Arielle tells you the stories and history of the places y
 Expo (iOS, Android and web from one codebase), web hosted free on Vercel. Domain later: arielle.run.
 
 Closest competitors: Wayfind (on a waitlist), VoiceMap, Autio.
+
+## Run it
+```bash
+npm install
+npx expo start      # scan the QR code with Expo Go on your phone (free)
+npx expo start --web
+```
