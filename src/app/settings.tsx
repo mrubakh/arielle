@@ -43,6 +43,11 @@ export default function SettingsScreen() {
           <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
         </Section>
 
+        <Section title="Sound bed" note="A quiet ambient pad under each story. Your own music is lowered while Arielle talks either way.">
+          <Chip label="On" selected={s.soundBed} onPress={() => update({ soundBed: true })} />
+          <Chip label="Off" selected={!s.soundBed} onPress={() => update({ soundBed: false })} />
+        </Section>
+
         <Button
           kind="secondary"
           label="Test the voice"
