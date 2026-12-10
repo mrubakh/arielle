@@ -1,6 +1,6 @@
 """Makes Arielle's ambient sound bed: a soft, slowly changing 96-second pad that loops seamlessly.
 
-Usage: python make_bed.py OUT.mp3   (needs numpy, soundfile, ffmpeg)
+Usage: python make_bed.py OUT.mp3  (the app's pad.mp3 is this output turned down 6.3 dB to match the other loops)   (needs numpy, soundfile, ffmpeg)
 Four chords drift into each other, with a few quiet bell notes on top. Everything wraps
 around the loop point, so it repeats without a seam.
 """

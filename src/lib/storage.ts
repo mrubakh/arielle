@@ -6,8 +6,9 @@ export type Settings = {
   /** Speech rate, 0.8 to 1.2. */
   rate: number;
   length: 'auto' | 'short' | 'long';
-  /** A quiet ambient pad under stories. */
-  ambience: boolean;
+  /** Background music under stories. */
+  background: 'off' | 'pad' | 'rain' | 'piano';
+  backgroundLevel: 'low' | 'medium' | 'high';
   onboarded: boolean;
 };
 
@@ -31,7 +32,7 @@ export type RunRecord = {
 const SETTINGS_KEY = 'arielle.settings.v1';
 const RUNS_KEY = 'arielle.runs.v1';
 
-export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', ambience: false, onboarded: false };
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundLevel: 'low', onboarded: false };
 
 let cache: Settings | null = null;
 const listeners = new Set<(s: Settings) => void>();

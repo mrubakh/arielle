@@ -2,63 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import * as Speech from 'expo-speech';
 import { NARRATION } from '../data/narration';
 import { clipKey, sentences } from './clipKey';
-import { loadSettings } from './storage';
-
-const BED_SOURCE = require('../../assets/sound/bed.mp3');
-const BED_VOLUME = 0.06;
-let bed: AudioPlayer | undefined;
-let bedFade: ReturnType<typeof setInterval> | undefined;
-let bedStopTimer: ReturnType<typeof setTimeout> | undefined;
-
-function fadeBed(to: number, ms: number, then?: () => void) {
-  if (!bed) return;
-  if (bedFade) clearInterval(bedFade);
-  const from = bed.volume;
-  const steps = Math.max(1, Math.round(ms / 50));
-  let i = 0;
-  bedFade = setInterval(() => {
-    i++;
-    if (!bed) return clearInterval(bedFade);
-    bed.volume = from + ((to - from) * i) / steps;
-    if (i >= steps) {
-      clearInterval(bedFade);
-      bedFade = undefined;
-      then?.();
-    }
-  }, 50);
-}
-
-/** Softly brings in the sound bed under a story, if the runner has it on. */
-function bedIn() {
-  if (bedStopTimer) clearTimeout(bedStopTimer);
-  bedStopTimer = undefined;
-  loadSettings()
-    .then((s) => {
-      if (!s.ambience || bedStopTimer) return;
-      if (!bed) {
-        bed = createAudioPlayer(BED_SOURCE);
-        bed.loop = true;
-        bed.volume = 0;
-      }
-      bed.play();
-      fadeBed(BED_VOLUME, 1200);
-    })
-    .catch(() => {});
-}
-
-/** Lets the bed linger a moment after a story, then fades it out. */
-function bedOut(delayMs = 1500) {
-  if (!bed) return;
-  if (bedStopTimer) clearTimeout(bedStopTimer);
-  bedStopTimer = setTimeout(() => {
-    fadeBed(0, 1800, () => {
-      try {
-        bed?.pause();
-      } catch {}
-    });
-  }, delayMs);
-}
-
+import { backgroundIn, backgroundOut } from './ambience';
 
 let preferredVoice: string | undefined;
 let voiceChecked = false;
@@ -120,10 +64,10 @@ export function speak(text: string, rate: number, onDone: () => void): SpeakHand
     if (finished) return;
     finished = true;
     clearTimeout(fallback);
-    bedOut();
+    backgroundOut();
     onDone();
   };
-  bedIn();
+  backgroundIn();
   // Safety net: some browsers never report that speech finished.
   const fallback = setTimeout(doneOnce, (spokenSeconds(text, rate) * 1.8 + 5) * 1000);
 
@@ -187,13 +131,13 @@ export function speak(text: string, rate: number, onDone: () => void): SpeakHand
 }
 
 export function stopSpeaking() {
-  bedOut(0);
+  backgroundOut(0);
   releaseCurrent();
   Speech.stop();
 }
 
 export function pauseSpeaking() {
-  bedOut(0);
+  backgroundOut(0);
   if (current) {
     try {
       current.pause();

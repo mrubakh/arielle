@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, Chip } from '../components/ui';
 import { speak } from '../lib/narrator';
 import { SETTINGS_PREVIEW } from '../lib/lines';
+import { BACKGROUNDS, BackgroundKind, BackgroundLevel, LEVELS, previewBackground } from '../lib/ambience';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
 import { colors, type } from '../theme';
@@ -44,10 +45,35 @@ export default function SettingsScreen() {
           <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
         </Section>
 
-        <Section title="Background music" note="A very quiet, slowly changing pad under each story. Off by default. In the phone app, your own music gets quieter while Arielle talks either way.">
-          <Chip label="On" selected={s.ambience} onPress={() => update({ ambience: true })} />
-          <Chip label="Off" selected={!s.ambience} onPress={() => update({ ambience: false })} />
+        <Section title="Background music" note="Plays softly under each story. Tap one to hear a sample.">
+          <Chip label="Off" selected={s.background === 'off'} onPress={() => update({ background: 'off' })} />
+          {(Object.keys(BACKGROUNDS) as BackgroundKind[]).map((k) => (
+            <Chip
+              key={k}
+              label={BACKGROUNDS[k].label}
+              selected={s.background === k}
+              onPress={() => {
+                update({ background: k });
+                previewBackground(k, s.backgroundLevel);
+              }}
+            />
+          ))}
         </Section>
+        {s.background !== 'off' && (
+          <Section title="Music volume">
+            {(Object.keys(LEVELS) as BackgroundLevel[]).map((l) => (
+              <Chip
+                key={l}
+                label={LEVELS[l].label}
+                selected={s.backgroundLevel === l}
+                onPress={() => {
+                  update({ backgroundLevel: l });
+                  if (s.background !== 'off') previewBackground(s.background, l);
+                }}
+              />
+            ))}
+          </Section>
+        )}
 
         <Button
           kind="secondary"
