@@ -10,7 +10,7 @@ import { RouteMap } from '../components/RouteMap';
 import { Button, Card } from '../components/ui';
 import { Waveform } from '../components/Waveform';
 import { getRoute } from '../data/routes';
-import { distance, formatDistance, formatDuration, formatPace, formatShortDistance, LatLng } from '../lib/geo';
+import { distance, formatDistance, formatDuration, formatPace, formatShortDistance, LatLng, projectOnPath } from '../lib/geo';
 import { saveRun, Settings, useSettings } from '../lib/storage';
 import { RunMode, useRunEngine } from '../lib/useRunEngine';
 import type { NearbyPlace } from '../lib/wiki';
@@ -122,6 +122,19 @@ function Run({ settings }: { settings: Settings }) {
               </View>
             )}
           </View>
+
+          {mode === 'live' && route && state.position && projectOnPath(state.position, route.path).offset > 400 && (
+            <Card style={{ marginTop: 16, borderColor: colors.moss }}>
+              <Text style={type.h2}>You're {formatShortDistance(projectOnPath(state.position, route.path).offset, settings.units)} from this route</Text>
+              <Text style={[type.dim, { marginTop: 6 }]}>
+                Head to {route.stories[0]?.title ?? 'the start'} and the first story begins when you get there. Not in {route.area.split(',')[0]} today? Try Explore anywhere, or the demo.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+                <Button label="Explore here instead" onPress={() => router.replace({ pathname: '/run', params: { mode: 'explore' } })} />
+                <Button kind="ghost" label="Watch the demo" onPress={() => router.replace({ pathname: '/run', params: { mode: 'demo', route: route.id } })} />
+              </View>
+            </Card>
+          )}
 
           {/* Now playing */}
           <Card style={{ marginTop: 16, borderColor: np ? colors.accent : colors.line }}>
