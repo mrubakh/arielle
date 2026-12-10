@@ -5,7 +5,7 @@ import { clipKey, sentences } from './clipKey';
 import { loadSettings } from './storage';
 
 const BED_SOURCE = require('../../assets/sound/bed.mp3');
-const BED_VOLUME = 0.14;
+const BED_VOLUME = 0.06;
 let bed: AudioPlayer | undefined;
 let bedFade: ReturnType<typeof setInterval> | undefined;
 let bedStopTimer: ReturnType<typeof setTimeout> | undefined;
@@ -34,7 +34,7 @@ function bedIn() {
   bedStopTimer = undefined;
   loadSettings()
     .then((s) => {
-      if (!s.soundBed || bedStopTimer) return;
+      if (!s.ambience || bedStopTimer) return;
       if (!bed) {
         bed = createAudioPlayer(BED_SOURCE);
         bed.loop = true;

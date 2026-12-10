@@ -14,9 +14,9 @@ import { saveSettings } from '../lib/storage';
 import { colors, type } from '../theme';
 
 const SLIDES = [
-  { title: 'Run. Listen. Discover.', body: 'Arielle tells you the stories behind the places you run past, right in your ears.' },
-  { title: 'Perfectly timed', body: 'Stories start as you reach each landmark and fit your pace, so you never miss the good part.' },
-  { title: 'Your location stays yours', body: 'Arielle only uses your location during a run, to know which story to tell. Nothing is uploaded. Tip: wear headphones and keep your phone in your pocket. Arielle does the rest.' },
+  { title: 'Stories that run with you', body: 'Arielle tells you the history of the places you run past, in a warm, natural voice.' },
+  { title: 'Tap a story to hear it now', body: 'Open any route and tap ▶ on a story. It plays right away, wherever you are.' },
+  { title: 'Or turn on auto-play', body: 'Tap Start auto-play and put your phone in your pocket. Each story starts by itself when you reach its spot. Your location is only used during a run and never leaves your phone.' },
 ];
 
 export default function Onboarding() {
@@ -40,15 +40,22 @@ export default function Onboarding() {
           {i === 0 && <View style={{ marginBottom: 18 }}><Wordmark height={54} /></View>}
           {i === 0 && <RouteMap route={ROUTES[0]} width={Math.min(240, w - 80)} height={Math.min(360, height * 0.42)} />}
           {i === 1 && (
-            <View style={styles.bubble}>
-              <Waveform active />
-              <Text style={[type.h2, { marginTop: 14, textAlign: 'center' }]}>Harlem Hill and the first marathon</Text>
-              <Text style={[type.dim, { marginTop: 6, textAlign: 'center' }]}>In 1970, 127 runners paid one dollar…</Text>
+            <View style={[styles.bubble, { flexDirection: 'row', gap: 14, alignItems: 'center', maxWidth: 340 }]}>
+              <View style={styles.play}>
+                <Text style={{ color: colors.bg, fontSize: 18, marginLeft: 2 }}>▶</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={type.label}>Story 3</Text>
+                <Text style={[type.h2, { fontSize: 18, marginTop: 2 }]}>Cat Hill</Text>
+                <View style={{ marginTop: 8 }}><Waveform active /></View>
+              </View>
             </View>
           )}
           {i === 2 && (
             <View style={[styles.bubble, { alignItems: 'center' }]}>
-              <Text style={{ fontSize: 64, color: colors.accent }}>◎</Text>
+              <Text style={{ fontSize: 56, color: colors.accent }}>◉</Text>
+              <Text style={[type.h2, { marginTop: 10 }]}>Start auto-play</Text>
+              <Text style={[type.dim, { marginTop: 4, textAlign: 'center' }]}>Story starts in 120 ft…</Text>
             </View>
           )}
         </View>
@@ -69,6 +76,7 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   bubble: { backgroundColor: colors.bgCard, borderRadius: 28, padding: 28, borderWidth: 1, borderColor: colors.line, maxWidth: 320, alignItems: 'center' },
+  play: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 26 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.line },
   dotOn: { width: 24, backgroundColor: colors.accent },

@@ -37,7 +37,7 @@ function Run({ settings }: { settings: Settings }) {
   const startedAt = useRef(new Date().toISOString()).current;
 
   const title = route ? route.name : 'Explore anywhere';
-  const modeLabel = mode === 'demo' ? 'Demo run' : mode === 'explore' ? 'Exploring' : 'Live run';
+  const modeLabel = mode === 'demo' ? 'Demo run' : mode === 'explore' ? 'Exploring' : 'Auto-play is on';
 
   const [record, setRecord] = useState<RunRecord | null>(null);
   const finish = async () => {
@@ -169,17 +169,33 @@ function Run({ settings }: { settings: Settings }) {
             </Text>
           )}
 
-          {state.played.length > 0 && (
+          {route ? (
             <>
-              <Text style={[type.label, { marginTop: 24, marginBottom: 8 }]}>Heard so far · tap to replay</Text>
-              {[...state.played].reverse().map((p) => (
-                <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Replay ${p.title}`} onPress={() => engine.playStory(p.id)} style={styles.heard}>
-                  <Text style={{ color: colors.moss, fontWeight: '800' }}>✓</Text>
-                  <Text style={[type.body, { flex: 1 }]}>{p.title}</Text>
-                  <Text style={{ color: colors.textFaint }}>↻</Text>
-                </Pressable>
-              ))}
+              <Text style={[type.label, { marginTop: 24, marginBottom: 8 }]}>All stories · tap to play now</Text>
+              {route.stories.map((st) => {
+                const heard = state.played.some((p) => p.id === st.id);
+                const playing = np?.id === st.id || np?.id === `sys-tap-${st.id}`;
+                return (
+                  <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Play ${st.title}`} onPress={() => engine.playStory(st.id)} style={styles.heard}>
+                    <Text style={{ color: heard ? colors.moss : colors.accent, fontWeight: '800', width: 18 }}>{playing ? '♪' : heard ? '✓' : '▶'}</Text>
+                    <Text style={[type.body, { flex: 1 }, !heard && { color: colors.textDim }]}>{st.title}</Text>
+                  </Pressable>
+                );
+              })}
             </>
+          ) : (
+            state.played.length > 0 && (
+              <>
+                <Text style={[type.label, { marginTop: 24, marginBottom: 8 }]}>Heard so far · tap to replay</Text>
+                {[...state.played].reverse().map((p) => (
+                  <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Replay ${p.title}`} onPress={() => engine.playStory(p.id)} style={styles.heard}>
+                    <Text style={{ color: colors.moss, fontWeight: '800' }}>✓</Text>
+                    <Text style={[type.body, { flex: 1 }]}>{p.title}</Text>
+                    <Text style={{ color: colors.textFaint }}>↻</Text>
+                  </Pressable>
+                ))}
+              </>
+            )
           )}
         </View>
       </ScrollView>
