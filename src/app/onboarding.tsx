@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { useContentWidth } from '../lib/layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Wordmark } from '../components/Wordmark';
 import { RouteMap } from '../components/RouteMap';
 import { Button } from '../components/ui';
 import { Waveform } from '../components/Waveform';
@@ -36,6 +37,7 @@ export default function Onboarding() {
           <Text style={{ color: colors.textDim, fontWeight: '700', fontSize: 16 }}>Skip</Text>
         </Pressable>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          {i === 0 && <View style={{ marginBottom: 18 }}><Wordmark height={54} /></View>}
           {i === 0 && <RouteMap route={ROUTES[0]} width={Math.min(240, w - 80)} height={Math.min(360, height * 0.42)} />}
           {i === 1 && (
             <View style={styles.bubble}>

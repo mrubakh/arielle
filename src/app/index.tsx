@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteMap } from '../components/RouteMap';
 import { Card } from '../components/ui';
 import { ROUTES } from '../data/routes';
+import { Wordmark } from '../components/Wordmark';
 import { routeForUsualRun } from '../components/StravaCard';
 import { useStrava } from '../lib/strava';
 import { formatShortDistance } from '../lib/geo';
@@ -45,9 +46,9 @@ export default function Home() {
             <TopLink label="Settings" onPress={() => router.push('/settings')} />
           </View>
         </View>
-        <Text style={[type.hero, { marginTop: 8 }]} accessibilityRole="header">
-          Arielle
-        </Text>
+        <View style={{ marginTop: 10 }} accessibilityRole="header">
+          <Wordmark height={62} />
+        </View>
         <Text style={[type.dim, { fontSize: 17, marginTop: 4 }]}>Stories that run with you.</Text>
 
         {/* Hero: demo run */}
