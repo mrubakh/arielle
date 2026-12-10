@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip } from '../components/ui';
 import { speak } from '../lib/narrator';
+import { SETTINGS_PREVIEW } from '../lib/lines';
 import { useSettings } from '../lib/storage';
 import { colors, type } from '../theme';
 
@@ -47,7 +48,7 @@ export default function SettingsScreen() {
           label="Test the voice"
           icon="▶"
           style={{ marginTop: 24 }}
-          onPress={() => speak('Hi, I am Arielle. I will tell you the stories of the places you run past.', s.rate, () => {})}
+          onPress={() => speak(SETTINGS_PREVIEW, s.rate, () => {})}
         />
 
         <Card style={{ marginTop: 28 }}>

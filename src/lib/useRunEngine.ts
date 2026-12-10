@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import type { Route, Story } from '../data/routes';
 import { distance, LatLng, pathLength, pointAt, projectOnPath } from './geo';
+import { ENJOY_LINE, EXPLORE_INTRO, introLine } from './lines';
 import { SpeakHandle, speak, spokenSeconds, stopSpeaking } from './narrator';
 import type { Settings } from './storage';
 import { fetchNearby, NearbyPlace } from './wiki';
@@ -262,18 +263,11 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
 
     const intro = (firstIn?: number) => {
       const unitsMi = settingsRef.current.units === 'mi';
-      let line = 'Arielle here. Enjoy your run.';
+      let line = ENJOY_LINE;
       if (route && firstIn !== undefined) {
-        const dist = unitsMi
-          ? firstIn < 160
-            ? 'just ahead'
-            : `in about ${(firstIn / 1609.344).toFixed(1)} miles`
-          : firstIn < 150
-            ? 'just ahead'
-            : `in about ${(firstIn / 1000).toFixed(1)} kilometers`;
-        line = `Arielle here. ${route.name}, with ${route.stories.length} stories. Your first one is ${dist}.`;
+        line = introLine(route.name, route.stories.length, firstIn, unitsMi);
       } else if (mode === 'explore') {
-        line = "Arielle here. I'll tell you about the places around you as you go.";
+        line = EXPLORE_INTRO;
       }
       enqueue({ id: `sys-intro-${Date.now()}`, title: 'Arielle', text: line }, true);
     };
