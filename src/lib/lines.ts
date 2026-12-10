@@ -5,7 +5,7 @@
 
 export const ENJOY_LINE = 'Arielle here. Enjoy your run.';
 export const EXPLORE_INTRO = "Arielle here. I'll tell you about the places around you as you go.";
-export const SETTINGS_PREVIEW = 'Hi, I am Arielle. I will tell you the stories of the places you run past.';
+export const SETTINGS_PREVIEW = 'Hi, I’m Arielle. I’ll tell you the stories of the places you run past.';
 
 /** Farther than this, Arielle says the first story is "a little way off" instead of a number. */
 const MAX_MI = 3;

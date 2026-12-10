@@ -54,7 +54,8 @@ def main() -> None:
         mp3 = os.path.join(OUT, f"{key}.mp3")
         if os.path.exists(mp3) and not redo_all:
             continue
-        samples, rate = kokoro.create(line, voice=voice, speed=1.0, lang="en-us")
+        spoken = line.replace("\u2019", "'").replace("\u2018", "'")
+        samples, rate = kokoro.create(spoken, voice=voice, speed=1.0, lang="en-us")
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
             sf.write(wav.name, samples, rate)
             subprocess.run(
