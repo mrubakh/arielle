@@ -609,7 +609,7 @@ export const ROUTES: Route[] = [
     id: 'marathon',
     name: 'The Marathon Course',
     area: 'All five boroughs, New York',
-    blurb: 'All 26.2 miles of the New York City Marathon, Staten Island to Central Park, with twelve stories. Great for a race-week preview in demo mode.',
+    blurb: 'All 26.2 miles of the New York City Marathon, Staten Island to Central Park, with thirteen stories. Great for a race-week preview in demo mode.',
     loop: false,
     officialM: 42195,
     rotate: 0,

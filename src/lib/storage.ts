@@ -20,6 +20,12 @@ export type RunRecord = {
   distanceM: number;
   durationS: number;
   stories: string[];
+  /** Story ids, for drawing the recap map. */
+  storyIds?: string[];
+  /** A thinned copy of the GPS trail, [lat, lng] pairs. */
+  trail?: [number, number][];
+  /** Set once the stories were added to a Strava activity. */
+  stravaActivity?: string;
 };
 
 const SETTINGS_KEY = 'arielle.settings.v1';
@@ -76,6 +82,11 @@ export async function loadRuns(): Promise<RunRecord[]> {
 export async function saveRun(run: RunRecord): Promise<void> {
   const runs = await loadRuns();
   await AsyncStorage.setItem(RUNS_KEY, JSON.stringify([run, ...runs].slice(0, 200)));
+}
+
+export async function updateRun(id: string, patch: Partial<RunRecord>): Promise<void> {
+  const runs = await loadRuns();
+  await AsyncStorage.setItem(RUNS_KEY, JSON.stringify(runs.map((r) => (r.id === id ? { ...r, ...patch } : r))));
 }
 
 export async function deleteRun(id: string): Promise<void> {

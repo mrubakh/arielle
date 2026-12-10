@@ -11,7 +11,8 @@ import { Button, Card } from '../components/ui';
 import { Waveform } from '../components/Waveform';
 import { getRoute } from '../data/routes';
 import { distance, formatDistance, formatDuration, formatPace, formatShortDistance, LatLng, projectOnPath } from '../lib/geo';
-import { saveRun, Settings, useSettings } from '../lib/storage';
+import { RunRecord, saveRun, Settings, useSettings } from '../lib/storage';
+import { RunRecap } from '../components/RunRecap';
 import { RunMode, useRunEngine } from '../lib/useRunEngine';
 import type { NearbyPlace } from '../lib/wiki';
 import { colors, radius, type } from '../theme';
@@ -38,25 +39,29 @@ function Run({ settings }: { settings: Settings }) {
   const title = route ? route.name : 'Explore anywhere';
   const modeLabel = mode === 'demo' ? 'Demo run' : mode === 'explore' ? 'Exploring' : 'Live run';
 
+  const [record, setRecord] = useState<RunRecord | null>(null);
   const finish = async () => {
     engine.pause();
+    const step = Math.max(1, Math.ceil(state.trail.length / 300));
+    const run: RunRecord = {
+      id: String(Date.now()),
+      routeId: route?.id ?? 'explore',
+      title,
+      date: startedAt,
+      mode,
+      distanceM: state.distanceM,
+      durationS: state.elapsedS,
+      stories: state.played.map((p) => p.title),
+      storyIds: state.played.map((p) => p.id),
+      trail: state.trail.filter((_, i) => i % step === 0).map((q) => [Number(q.lat.toFixed(5)), Number(q.lng.toFixed(5))] as [number, number]),
+    };
+    setRecord(run);
     setEnded(true);
-    if (state.distanceM > 20 || state.played.length) {
-      await saveRun({
-        id: String(Date.now()),
-        routeId: route?.id ?? 'explore',
-        title,
-        date: startedAt,
-        mode,
-        distanceM: state.distanceM,
-        durationS: state.elapsedS,
-        stories: state.played.map((p) => p.title),
-      });
-    }
+    if (state.distanceM > 20 || state.played.length) await saveRun(run);
   };
 
-  if (ended) {
-    return <Summary title={title} mode={mode} settings={settings} distanceM={state.distanceM} durationS={state.elapsedS} stories={state.played.map((p) => p.title)} />;
+  if (ended && record) {
+    return <Summary run={record} settings={settings} />;
   }
 
   if (state.status === 'denied' || state.status === 'error') {
@@ -254,39 +259,15 @@ function Radar({ width, height, position, places, playedIds, units }: { width: n
   );
 }
 
-function Summary({ title, mode, settings, distanceM, durationS, stories }: { title: string; mode: RunMode; settings: Settings; distanceM: number; durationS: number; stories: string[] }) {
+function Summary({ run, settings }: { run: RunRecord; settings: Settings }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const w = useContentWidth();
-  const pace = durationS > 0 ? distanceM / durationS : 0;
-  const share = () => {
-    const lines = [
-      `I just ${mode === 'demo' ? 'took a demo run of' : 'ran'} ${title} with Arielle: ${formatDistance(distanceM, settings.units)} in ${formatDuration(durationS)}.`,
-      stories.length ? `Stories I heard: ${stories.join(', ')}.` : '',
-      'Arielle tells you the history of the places you run past. arielle.run',
-    ];
-    Share.share({ message: lines.filter(Boolean).join('\n\n') }).catch(() => {});
-  };
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + 30, paddingBottom: insets.bottom + 40, alignItems: 'center' }}>
       <View style={{ width: w, paddingHorizontal: 20 }}>
-        <Text style={[type.label, { color: colors.accent }]}>{mode === 'demo' ? 'Demo complete' : 'Run complete'}</Text>
+        <Text style={[type.label, { color: colors.accent }]}>{run.mode === 'demo' ? 'Demo complete' : 'Run complete'}</Text>
         <Text style={[type.hero, { fontSize: 36, marginTop: 6 }]}>Nice work.</Text>
-        <Text style={[type.dim, { marginTop: 4 }]}>{title}</Text>
-        <Card style={{ marginTop: 22, flexDirection: 'row' }}>
-          <Stat value={(distanceM / (settings.units === 'mi' ? 1609.344 : 1000)).toFixed(2)} label={settings.units === 'mi' ? 'Miles' : 'Km'} />
-          <Stat value={formatDuration(durationS)} label="Time" />
-          <Stat value={formatPace(pace, settings.units)} label={`Pace /${settings.units}`} />
-        </Card>
-        <Text style={[type.label, { marginTop: 24, marginBottom: 8 }]}>{stories.length} stories heard</Text>
-        {stories.length === 0 && <Text style={type.dim}>No stories this time. Try a story route or Explore Anywhere.</Text>}
-        {stories.map((s, i) => (
-          <View key={`${s}-${i}`} style={styles.heard}>
-            <Text style={{ color: colors.moss, fontWeight: '800' }}>✓</Text>
-            <Text style={[type.body, { flex: 1 }]}>{s}</Text>
-          </View>
-        ))}
-        <Button label="Share" icon="↗" style={{ marginTop: 28 }} onPress={share} />
+        <RunRecap run={run} settings={settings} width={w - 40} saved={run.distanceM > 20 || run.stories.length > 0} />
         <Button kind="secondary" label="Done" style={{ marginTop: 10 }} onPress={() => router.replace('/')} />
       </View>
     </ScrollView>

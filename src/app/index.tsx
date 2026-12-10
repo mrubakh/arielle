@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteMap } from '../components/RouteMap';
 import { Card } from '../components/ui';
 import { ROUTES } from '../data/routes';
+import { routeForUsualRun } from '../components/StravaCard';
+import { useStrava } from '../lib/strava';
 import { formatShortDistance } from '../lib/geo';
 import { useSettings } from '../lib/storage';
 import { colors, radius, type } from '../theme';
@@ -21,6 +23,8 @@ function greeting() {
 
 export default function Home() {
   const [settings] = useSettings();
+  const strava = useStrava();
+  const fit = routeForUsualRun(strava?.typicalM);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = useContentWidth();
@@ -90,7 +94,9 @@ export default function Home() {
         </Pressable>
 
         <Text style={[type.label, { marginTop: 30, marginBottom: 10 }]}>Story routes</Text>
-        {ROUTES.map((r) => (
+        {ROUTES.map((r) => {
+          const fits = fit?.id === r.id;
+          return (
           <Pressable
             key={r.id}
             accessibilityRole="button"
@@ -103,6 +109,7 @@ export default function Home() {
                 <RouteMap route={r} width={64} height={84} compact />
               </View>
               <View style={{ flex: 1 }}>
+                {fits && <Text style={[type.label, { color: '#FC5200', marginBottom: 2 }]}>Fits your usual run</Text>}
                 <Text style={type.h2}>{r.name}</Text>
                 <Text style={[type.dim, { marginTop: 2 }]}>
                   {formatShortDistance(r.officialM, settings.units)} · {r.stories.length} stories
@@ -113,9 +120,10 @@ export default function Home() {
               </View>
             </Card>
           </Pressable>
-        ))}
+          );
+        })}
         <Text style={[type.dim, { textAlign: 'center', marginTop: 18, fontSize: 13, color: colors.textFaint }]}>
-          More cities and race courses are on the way.
+          More cities are on the way.
         </Text>
       </View>
     </ScrollView>

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, Chip } from '../components/ui';
 import { speak } from '../lib/narrator';
 import { SETTINGS_PREVIEW } from '../lib/lines';
+import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
 import { colors, type } from '../theme';
 
@@ -43,7 +44,7 @@ export default function SettingsScreen() {
           <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
         </Section>
 
-        <Section title="Sound bed" note="A quiet ambient pad under each story. Your own music is lowered while Arielle talks either way.">
+        <Section title="Sound bed" note="A quiet ambient pad under each story. In the phone app, your own music also gets quieter while Arielle talks.">
           <Chip label="On" selected={s.soundBed} onPress={() => update({ soundBed: true })} />
           <Chip label="Off" selected={!s.soundBed} onPress={() => update({ soundBed: false })} />
         </Section>
@@ -55,6 +56,8 @@ export default function SettingsScreen() {
           style={{ marginTop: 24 }}
           onPress={() => speak(SETTINGS_PREVIEW, s.rate, () => {})}
         />
+
+        <StravaCard units={s.units} />
 
         <Card style={{ marginTop: 28 }}>
           <Text style={type.h2}>About Arielle</Text>

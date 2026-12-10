@@ -1,9 +1,18 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+
+import { loadStrava, syncStrava } from '../lib/strava';
 
 import { colors } from '../theme';
 
 export default function RootLayout() {
+  // Keep the runner's usual pace fresh, at most every six hours.
+  useEffect(() => {
+    loadStrava().then((s) => {
+      if (s && (!s.syncedAt || Date.now() - s.syncedAt > 6 * 3600 * 1000)) syncStrava().catch(() => {});
+    });
+  }, []);
   return (
     <>
       <StatusBar style="light" />
