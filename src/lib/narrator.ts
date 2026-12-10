@@ -58,13 +58,17 @@ function releaseCurrent() {
 export type SpeakHandle = { stop: () => void };
 
 /** Speaks text and resolves when finished or stopped. Uses Arielle's recorded voice when it has one. */
+let speakCount = 0;
+
 export function speak(text: string, rate: number, onDone: () => void): SpeakHandle {
   let finished = false;
+  const myTurn = ++speakCount;
   const doneOnce = () => {
     if (finished) return;
     finished = true;
     clearTimeout(fallback);
-    backgroundOut();
+    // Only the latest line controls the music, so an older, replaced line can't stop it.
+    if (myTurn === speakCount) backgroundOut();
     onDone();
   };
   backgroundIn();

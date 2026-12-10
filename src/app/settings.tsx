@@ -4,15 +4,19 @@ import { useContentWidth } from '../lib/layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip } from '../components/ui';
-import { speak } from '../lib/narrator';
+import { SpeakHandle, speak } from '../lib/narrator';
+import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_PREVIEW } from '../lib/lines';
-import { BACKGROUNDS, BackgroundKind, BackgroundLevel, LEVELS, previewBackground } from '../lib/ambience';
+import { BACKGROUNDS, BackgroundKind, BackgroundLevel, LEVELS, applyBackground } from '../lib/ambience';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
 import { colors, type } from '../theme';
 
 export default function SettingsScreen() {
   const [s, update] = useSettings();
+  const [testing, setTesting] = useState(false);
+  const test = useRef<SpeakHandle | undefined>(undefined);
+  useEffect(() => () => test.current?.stop(), []);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = useContentWidth();
@@ -46,7 +50,10 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Background music" note="Plays softly under each story. Tap one to hear a sample.">
-          <Chip label="Off" selected={s.background === 'off'} onPress={() => update({ background: 'off' })} />
+          <Chip label="Off" selected={s.background === 'off'} onPress={() => {
+              update({ background: 'off' });
+              applyBackground('off', s.backgroundLevel);
+            }} />
           {(Object.keys(BACKGROUNDS) as BackgroundKind[]).map((k) => (
             <Chip
               key={k}
@@ -54,7 +61,7 @@ export default function SettingsScreen() {
               selected={s.background === k}
               onPress={() => {
                 update({ background: k });
-                previewBackground(k, s.backgroundLevel);
+                applyBackground(k, s.backgroundLevel);
               }}
             />
           ))}
@@ -68,7 +75,7 @@ export default function SettingsScreen() {
                 selected={s.backgroundLevel === l}
                 onPress={() => {
                   update({ backgroundLevel: l });
-                  if (s.background !== 'off') previewBackground(s.background, l);
+                  applyBackground(s.background, l);
                 }}
               />
             ))}
@@ -77,10 +84,17 @@ export default function SettingsScreen() {
 
         <Button
           kind="secondary"
-          label="Test the voice"
-          icon="▶"
+          label={testing ? 'Stop the test' : 'Test the voice'}
+          icon={testing ? '■' : '▶'}
           style={{ marginTop: 24 }}
-          onPress={() => speak(SETTINGS_PREVIEW, s.rate, () => {})}
+          onPress={() => {
+            if (testing) {
+              test.current?.stop();
+              return;
+            }
+            setTesting(true);
+            test.current = speak(SETTINGS_PREVIEW, s.rate, () => setTesting(false));
+          }}
         />
 
         <StravaCard units={s.units} />

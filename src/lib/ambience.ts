@@ -23,6 +23,8 @@ let player: AudioPlayer | undefined;
 let playerKind: BackgroundKind | undefined;
 let fade: ReturnType<typeof setInterval> | undefined;
 let stopTimer: ReturnType<typeof setTimeout> | undefined;
+/** True while Arielle is talking (a story or the voice test). */
+let speaking = false;
 
 function fadeTo(to: number, ms: number, then?: () => void) {
   if (!player) return;
@@ -34,7 +36,7 @@ function fadeTo(to: number, ms: number, then?: () => void) {
   fade = setInterval(() => {
     i++;
     if (player !== p) return clearInterval(fade);
-    p.volume = from + ((to - from) * i) / steps;
+    p.volume = Math.min(1, Math.max(0, i >= steps ? to : from + ((to - from) * i) / steps));
     if (i >= steps) {
       clearInterval(fade);
       fade = undefined;
@@ -43,9 +45,13 @@ function fadeTo(to: number, ms: number, then?: () => void) {
   }, 50);
 }
 
-function start(kind: BackgroundKind, level: BackgroundLevel) {
+function cancelStop() {
   if (stopTimer) clearTimeout(stopTimer);
   stopTimer = undefined;
+}
+
+function start(kind: BackgroundKind, level: BackgroundLevel, fadeMs = 1200) {
+  cancelStop();
   try {
     if (player && playerKind !== kind) {
       player.remove();
@@ -58,37 +64,49 @@ function start(kind: BackgroundKind, level: BackgroundLevel) {
       playerKind = kind;
     }
     player.play();
-    fadeTo(LEVELS[level].volume, 1200);
+    fadeTo(LEVELS[level].volume, fadeMs);
   } catch {}
 }
 
-/** Softly brings in the background under a story, if the runner has one picked. */
+/** Fades the music out and pauses it. */
+function stop(fadeMs: number) {
+  cancelStop();
+  fadeTo(0, fadeMs, () => {
+    try {
+      player?.pause();
+    } catch {}
+  });
+}
+
+/** Softly brings in the music under a story, if the runner has one picked. */
 export function backgroundIn() {
-  if (stopTimer) clearTimeout(stopTimer);
-  stopTimer = undefined;
+  speaking = true;
+  cancelStop();
   loadSettings()
     .then((s) => {
-      if (s.background === 'off' || stopTimer) return;
+      if (s.background === 'off' || !speaking) return;
       start(s.background, s.backgroundLevel);
     })
     .catch(() => {});
 }
 
-/** Lets the background linger a moment after a story, then fades it out. */
+/** Lets the music linger a moment after a story, then fades it out. */
 export function backgroundOut(delayMs = 1500) {
+  speaking = false;
   if (!player) return;
-  if (stopTimer) clearTimeout(stopTimer);
-  stopTimer = setTimeout(() => {
-    fadeTo(0, 1800, () => {
-      try {
-        player?.pause();
-      } catch {}
-    });
-  }, delayMs);
+  cancelStop();
+  stopTimer = setTimeout(() => stop(1800), delayMs);
 }
 
-/** Plays a few seconds of a background at a level, for choosing in Settings. */
-export function previewBackground(kind: BackgroundKind, level: BackgroundLevel) {
-  start(kind, level);
-  backgroundOut(4000);
+/**
+ * Applies a change from Settings right away. Off stops the music now. A sound or
+ * volume change plays at once: under Arielle if she is talking, or as a short sample.
+ */
+export function applyBackground(kind: BackgroundKind | 'off', level: BackgroundLevel) {
+  if (kind === 'off') {
+    stop(250);
+    return;
+  }
+  start(kind, level, 400);
+  if (!speaking) stopTimer = setTimeout(() => stop(1500), 4000);
 }
