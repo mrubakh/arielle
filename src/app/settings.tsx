@@ -7,7 +7,8 @@ import { Button, Card, Chip } from '../components/ui';
 import { SpeakHandle, speak } from '../lib/narrator';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_PREVIEW } from '../lib/lines';
-import { BACKGROUNDS, BackgroundKind, BackgroundLevel, LEVELS, applyBackground } from '../lib/ambience';
+import { BACKGROUNDS, BackgroundKind, applyBackground, setBackgroundVolumeLive } from '../lib/ambience';
+import { Slider } from '../components/Slider';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
 import { colors, type } from '../theme';
@@ -52,7 +53,7 @@ export default function SettingsScreen() {
         <Section title="Background music" note="Plays softly under each story. Tap one to hear a sample.">
           <Chip label="Off" selected={s.background === 'off'} onPress={() => {
               update({ background: 'off' });
-              applyBackground('off', s.backgroundLevel);
+              applyBackground('off', s.backgroundVolume);
             }} />
           {(Object.keys(BACKGROUNDS) as BackgroundKind[]).map((k) => (
             <Chip
@@ -61,25 +62,24 @@ export default function SettingsScreen() {
               selected={s.background === k}
               onPress={() => {
                 update({ background: k });
-                applyBackground(k, s.backgroundLevel);
+                applyBackground(k, s.backgroundVolume);
               }}
             />
           ))}
         </Section>
         {s.background !== 'off' && (
-          <Section title="Music volume">
-            {(Object.keys(LEVELS) as BackgroundLevel[]).map((l) => (
-              <Chip
-                key={l}
-                label={LEVELS[l].label}
-                selected={s.backgroundLevel === l}
-                onPress={() => {
-                  update({ backgroundLevel: l });
-                  applyBackground(s.background, l);
-                }}
-              />
-            ))}
-          </Section>
+          <View style={{ marginTop: 22 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={type.label}>Music volume</Text>
+              <Text style={[type.label, { color: colors.textDim }]}>{Math.round(s.backgroundVolume * 100)}%</Text>
+            </View>
+            <Slider
+              label="Music volume"
+              value={s.backgroundVolume}
+              onChange={(v) => setBackgroundVolumeLive(s.background, v)}
+              onDone={(v) => update({ backgroundVolume: v })}
+            />
+          </View>
         )}
 
         <Button

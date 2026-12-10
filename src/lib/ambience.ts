@@ -10,14 +10,15 @@ export const BACKGROUNDS = {
 } as const;
 
 export type BackgroundKind = keyof typeof BACKGROUNDS;
-export type BackgroundLevel = 'low' | 'medium' | 'high';
 
-/** Player volumes. Even "high" sits far below Arielle's voice. */
-export const LEVELS: Record<BackgroundLevel, { label: string; volume: number }> = {
-  low: { label: 'Quiet', volume: 0.03 },
-  medium: { label: 'Medium', volume: 0.06 },
-  high: { label: 'Louder', volume: 0.12 },
-};
+/** The loudest the music ever plays, far below Arielle's voice. */
+const MAX_VOLUME = 0.05;
+
+/** Maps the Settings slider (0 to 1) to a player volume, with finer control at the quiet end. */
+export function volumeFor(position: number): number {
+  const p = Math.min(1, Math.max(0, position));
+  return MAX_VOLUME * Math.pow(p, 1.6);
+}
 
 let player: AudioPlayer | undefined;
 let playerKind: BackgroundKind | undefined;
@@ -50,7 +51,7 @@ function cancelStop() {
   stopTimer = undefined;
 }
 
-function start(kind: BackgroundKind, level: BackgroundLevel, fadeMs = 1200) {
+function start(kind: BackgroundKind, position: number, fadeMs = 1200) {
   cancelStop();
   try {
     if (player && playerKind !== kind) {
@@ -64,7 +65,7 @@ function start(kind: BackgroundKind, level: BackgroundLevel, fadeMs = 1200) {
       playerKind = kind;
     }
     player.play();
-    fadeTo(LEVELS[level].volume, fadeMs);
+    fadeTo(volumeFor(position), fadeMs);
   } catch {}
 }
 
@@ -85,7 +86,7 @@ export function backgroundIn() {
   loadSettings()
     .then((s) => {
       if (s.background === 'off' || !speaking) return;
-      start(s.background, s.backgroundLevel);
+      start(s.background, s.backgroundVolume);
     })
     .catch(() => {});
 }
@@ -99,14 +100,30 @@ export function backgroundOut(delayMs = 1500) {
 }
 
 /**
- * Applies a change from Settings right away. Off stops the music now. A sound or
- * volume change plays at once: under Arielle if she is talking, or as a short sample.
+ * Applies a change from Settings right away. Off stops the music now. A sound change
+ * plays at once: under Arielle if she is talking, or as a short sample.
  */
-export function applyBackground(kind: BackgroundKind | 'off', level: BackgroundLevel) {
+export function applyBackground(kind: BackgroundKind | 'off', position: number) {
   if (kind === 'off') {
     stop(250);
     return;
   }
-  start(kind, level, 400);
+  start(kind, position, 400);
   if (!speaking) stopTimer = setTimeout(() => stop(1500), 4000);
+}
+
+/** Follows the volume slider live while it is dragged, playing the music so you can hear it. */
+export function setBackgroundVolumeLive(kind: BackgroundKind | 'off', position: number) {
+  if (kind === 'off') return;
+  cancelStop();
+  if (fade) clearInterval(fade);
+  fade = undefined;
+  try {
+    if (!player || playerKind !== kind) start(kind, position, 150);
+    else {
+      if (!player.playing) player.play();
+      player.volume = volumeFor(position);
+    }
+  } catch {}
+  if (!speaking) stopTimer = setTimeout(() => stop(1200), 3000);
 }
