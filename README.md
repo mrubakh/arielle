@@ -45,3 +45,9 @@ Import the repo into Vercel. `vercel.json` already builds the web version and se
 ## Known limits
 - Narration stops when the phone locks in Expo Go. Background narration needs a development build (`eas build --profile development`) and a background location task.
 - Story coordinates are approximate and should be checked on a real run.
+
+## Phone apps (iPhone and Android)
+Builds run on Expo's servers (EAS), so no Mac build tools are needed.
+- One-time: add an `EXPO_TOKEN` repository secret (expo.dev > Account settings > Access tokens).
+- Android: Actions > "Phone app build" > Run workflow > `android-apk`. The finished build on expo.dev has an install link and QR code.
+- iPhone (TestFlight): needs an Apple Developer account. Run `npx eas-cli@latest build -p ios --profile production --auto-submit` once on a Mac to sign in to Apple and create the certificates; after that, `ios-testflight` in the workflow works on its own.

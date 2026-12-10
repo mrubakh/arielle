@@ -14,7 +14,8 @@
         "UIBackgroundModes": [
           "location",
           "audio"
-        ]
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "run.arielle.app"
     },
