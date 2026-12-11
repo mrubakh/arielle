@@ -11,6 +11,7 @@ import { BACKGROUNDS, BackgroundKind, applyBackground, setBackgroundVolumeLive }
 import { Slider } from '../components/Slider';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
+import { NARRATION_VOICES } from '../data/narration';
 import { colors, type } from '../theme';
 
 export default function SettingsScreen() {
@@ -37,6 +38,24 @@ export default function SettingsScreen() {
           <Chip label="Miles" selected={s.units === 'mi'} onPress={() => update({ units: 'mi' })} />
           <Chip label="Kilometers" selected={s.units === 'km'} onPress={() => update({ units: 'km' })} />
         </Section>
+
+        {NARRATION_VOICES.length > 1 && (
+          <Section title="Narrator" note={`${NARRATION_VOICES.map((v) => `${v.label}: ${v.note.toLowerCase()}`).join('. ')}. Tap one to hear it.`}>
+            {NARRATION_VOICES.map((v) => (
+              <Chip
+                key={v.id}
+                label={v.label}
+                selected={s.narrator === v.id}
+                onPress={() => {
+                  update({ narrator: v.id });
+                  test.current?.stop();
+                  setTesting(true);
+                  test.current = speak(SETTINGS_PREVIEW, s.rate, () => setTesting(false), v.id);
+                }}
+              />
+            ))}
+          </Section>
+        )}
 
         <Section title="Voice speed">
           <Chip label="Relaxed" selected={s.rate < 0.95} onPress={() => update({ rate: 0.88 })} />

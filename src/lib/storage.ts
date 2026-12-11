@@ -10,6 +10,8 @@ export type Settings = {
   background: 'off' | 'pad' | 'rain' | 'piano';
   /** Music volume slider position, 0 to 1. */
   backgroundVolume: number;
+  /** Which narrator reads the stories, an id from NARRATION_VOICES. */
+  narrator: string;
   onboarded: boolean;
 };
 
@@ -33,10 +35,15 @@ export type RunRecord = {
 const SETTINGS_KEY = 'arielle.settings.v1';
 const RUNS_KEY = 'arielle.runs.v1';
 
-export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.4, onboarded: false };
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.4, narrator: 'matilda', onboarded: false };
 
 let cache: Settings | null = null;
 const listeners = new Set<(s: Settings) => void>();
+
+/** The settings already loaded, if any. */
+export function currentSettings(): Settings | null {
+  return cache;
+}
 
 export async function loadSettings(): Promise<Settings> {
   if (cache) return cache;

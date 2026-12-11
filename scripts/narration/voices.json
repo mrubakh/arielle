@@ -1,0 +1,12 @@
+{
+  "matilda": {
+    "label": "Matilda",
+    "note": "Warm and calm",
+    "voice": "elevenlabs:XrExE9yKIg1WjnnlVkGX:eleven_multilingual_v2"
+  },
+  "brian": {
+    "label": "Brian",
+    "note": "Deep and easygoing",
+    "voice": "elevenlabs:nPczCjzI2devNBz1zQrb:eleven_multilingual_v2"
+  }
+}

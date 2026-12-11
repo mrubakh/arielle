@@ -1,25 +1,22 @@
-# Records Arielle's stories (Kokoro or ElevenLabs, per assets/narration/voice.txt) and commits the audio.
-# Runs by itself when stories change on main, or from the Actions tab: "Run workflow".
+# Records Arielle's stories in every voice listed in scripts/narration/voices.json
+# (ElevenLabs or the free Kokoro voice) and commits the audio, one voice at a time.
+# Runs by itself when stories or voices change, or from the Actions tab: "Run workflow".
 name: Record narration
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths:
       - src/data/routes.ts
       - src/lib/lines.ts
       - scripts/narration/**
   workflow_dispatch:
-    inputs:
-      voice:
-        description: Voice. Kokoro name (af_heart) or elevenlabs:VOICE_ID:MODEL. Leave empty to keep the current one.
-        default: ''
 
 permissions:
   contents: write
 
 concurrency:
-  group: narration
+  group: narration-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,34 +30,61 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install voice tools
+      - name: Install audio tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Does any voice use Kokoro?
+        id: kokoro
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q kokoro-onnx soundfile
-      - name: Cache the voice model
+          if python -c "import json,sys; v=json.load(open('scripts/narration/voices.json')); sys.exit(0 if any(not x['voice'].startswith('elevenlabs:') for x in v.values()) else 1)"; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Cache the Kokoro model
+        if: steps.kokoro.outputs.needed == 'true'
         uses: actions/cache@v4
         with:
           path: ~/kokoro
           key: kokoro-v1.0
-      - name: Download the voice model (first run only)
+      - name: Get Kokoro (first run only)
+        if: steps.kokoro.outputs.needed == 'true'
         run: |
+          pip install -q kokoro-onnx soundfile
           mkdir -p ~/kokoro && cd ~/kokoro
           base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
           [ -f kokoro-v1.0.onnx ] || curl -sSLO $base/kokoro-v1.0.onnx
           [ -f voices-v1.0.bin ] || curl -sSLO $base/voices-v1.0.bin
-      - name: Record new or changed lines
+      - name: Record each voice and commit it
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
-          node --no-warnings --experimental-strip-types scripts/narration/list-lines.mjs > /tmp/lines.json
-          voice="${{ inputs.voice }}"
-          [ -n "$voice" ] || voice=$(cat assets/narration/voice.txt 2>/dev/null || echo af_heart)
-          python scripts/narration/make.py /tmp/lines.json ~/kokoro/kokoro-v1.0.onnx ~/kokoro/voices-v1.0.bin "$voice"
-      - name: Commit the recordings
-        run: |
-          git add assets/narration src/data/narration.ts
-          if git diff --cached --quiet; then echo "Nothing new to record."; exit 0; fi
           git config user.name "Mark Rubakh"
           git config user.email "33610797+mrubakh@users.noreply.github.com"
-          git commit -m "Record narration"
-          git push
+          node --no-warnings --experimental-strip-types scripts/narration/list-lines.mjs > /tmp/lines.json
+          for name in $(python -c "import json; print(' '.join(json.load(open('scripts/narration/voices.json'))))"); do
+            status=0
+            python scripts/narration/make.py /tmp/lines.json ~/kokoro/kokoro-v1.0.onnx ~/kokoro/voices-v1.0.bin "$name" || status=$?
+            git add assets/narration src/data/narration.ts
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Record narration: $name"
+              git push -q
+            fi
+            # Stop here if a voice failed (out of credits, say); what was recorded is saved.
+            [ "$status" = 0 ] || exit "$status"
+          done
+      - name: Remove recordings from voices no longer listed
+        run: |
+          python - <<'PY'
+          import json, os, shutil
+          names = set(json.load(open('scripts/narration/voices.json')))
+          root = 'assets/narration'
+          for n in os.listdir(root):
+              p = os.path.join(root, n)
+              if os.path.isdir(p) and n not in names:
+                  shutil.rmtree(p)
+              elif os.path.isfile(p) and (n.endswith('.mp3') or n == 'voice.txt'):
+                  os.remove(p)
+          PY
+          python scripts/narration/make.py --map
+          git add -A assets/narration src/data/narration.ts
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Remove recordings from old voices"
+          git push -q

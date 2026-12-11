@@ -3,9 +3,11 @@
  * script (scripts/narration) can list every sentence it needs to record.
  */
 
-export const ENJOY_LINE = 'Arielle here. Enjoy your run.';
-export const EXPLORE_INTRO = "Arielle here. I'll tell you about the places around you as you go.";
-export const SETTINGS_PREVIEW = 'Hi, I’m Arielle. I’ll tell you the stories of the places you run past.';
+// Lines name the app, not the narrator, since more than one voice reads them.
+export const WELCOME = 'Welcome to Arielle.';
+export const ENJOY_LINE = 'Enjoy your run.';
+export const EXPLORE_INTRO = 'Welcome to Arielle. I’ll tell you about the places around you as you go.';
+export const SETTINGS_PREVIEW = 'Hi there. I’ll tell you the stories of the places you run past.';
 
 /** Farther than this, Arielle says the first story is "a little way off" instead of a number. */
 const MAX_MI = 3;
@@ -29,12 +31,12 @@ export function routeSentence(routeName: string, storyCount: number): string {
 }
 
 export function introLine(routeName: string, storyCount: number, firstInM: number, unitsMi: boolean): string {
-  return `Arielle here. ${routeSentence(routeName, storyCount)} ${distanceSentence(firstInM, unitsMi)}`;
+  return `${WELCOME} ${routeSentence(routeName, storyCount)} ${distanceSentence(firstInM, unitsMi)}`;
 }
 
 /** Every fixed sentence or line Arielle can say, for pre-recording. */
 export function fixedLines(routes: { name: string; stories: unknown[] }[]): string[] {
-  const out = new Set<string>([ENJOY_LINE, EXPLORE_INTRO, SETTINGS_PREVIEW, 'Arielle here.']);
+  const out = new Set<string>([ENJOY_LINE, EXPLORE_INTRO, SETTINGS_PREVIEW, WELCOME]);
   for (const r of routes) out.add(routeSentence(r.name, r.stories.length));
   out.add('Your first one is just ahead.');
   out.add('Your first one is a little way off.');

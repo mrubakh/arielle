@@ -1,6 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
-import { NARRATION } from '../data/narration';
+import { NARRATION, NARRATION_VOICES } from '../data/narration';
+import { currentSettings, loadSettings } from './storage';
 import { clipKey, sentences } from './clipKey';
 import { backgroundIn, backgroundOut } from './ambience';
 
@@ -35,12 +36,31 @@ function ensureAudioMode() {
   setAudioModeAsync({ interruptionMode: 'duckOthers', shouldPlayInBackground: true, playsInSilentMode: true }).catch(() => {});
 }
 
-/** The recordings for a line: the whole line, or one per sentence. Undefined if any piece is missing. */
-function recordingsFor(text: string): number[] | undefined {
-  const whole = NARRATION[clipKey(text)];
+loadSettings().catch(() => {});
+
+/** The chosen narrator first, then the others, so a line missing in one voice still sounds human. */
+function voiceOrder(preferred?: string): string[] {
+  const chosen = preferred ?? currentSettings()?.narrator;
+  const ids = NARRATION_VOICES.map((v) => v.id);
+  return chosen && ids.includes(chosen) ? [chosen, ...ids.filter((id) => id !== chosen)] : ids;
+}
+
+/** The recordings for a line in one voice: the whole line, or one per sentence. Undefined if any piece is missing. */
+function recordingsIn(voice: string, text: string): number[] | undefined {
+  const clips = NARRATION[voice];
+  if (!clips) return undefined;
+  const whole = clips[clipKey(text)];
   if (whole) return [whole];
-  const parts = sentences(text).map((s) => NARRATION[clipKey(s)]);
+  const parts = sentences(text).map((s) => clips[clipKey(s)]);
   return parts.length && parts.every(Boolean) ? parts : undefined;
+}
+
+function recordingsFor(text: string, voice?: string): number[] | undefined {
+  for (const v of voiceOrder(voice)) {
+    const r = recordingsIn(v, text);
+    if (r) return r;
+  }
+  return undefined;
 }
 
 let current: AudioPlayer | undefined;
@@ -60,7 +80,8 @@ export type SpeakHandle = { stop: () => void };
 /** Speaks text and resolves when finished or stopped. Uses Arielle's recorded voice when it has one. */
 let speakCount = 0;
 
-export function speak(text: string, rate: number, onDone: () => void): SpeakHandle {
+/** voice: a narrator id to use instead of the saved choice, e.g. for a preview in Settings. */
+export function speak(text: string, rate: number, onDone: () => void, voice?: string): SpeakHandle {
   let finished = false;
   const myTurn = ++speakCount;
   const doneOnce = () => {
@@ -75,7 +96,7 @@ export function speak(text: string, rate: number, onDone: () => void): SpeakHand
   // Safety net: some browsers never report that speech finished.
   const fallback = setTimeout(doneOnce, (spokenSeconds(text, rate) * 1.8 + 5) * 1000);
 
-  const clips = recordingsFor(text);
+  const clips = recordingsFor(text, voice);
   if (clips) {
     releaseCurrent();
     Speech.stop();
