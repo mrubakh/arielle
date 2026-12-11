@@ -1,4 +1,4 @@
-# Records Arielle's stories with the free Kokoro voice and commits the audio.
+# Records Arielle's stories (Kokoro or ElevenLabs, per assets/narration/voice.txt) and commits the audio.
 # Runs by itself when stories change on main, or from the Actions tab: "Run workflow".
 name: Record narration
 
@@ -12,8 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       voice:
-        description: Kokoro voice (af_heart, af_bella, bf_emma, am_michael, ...)
-        default: af_heart
+        description: Voice. Kokoro name (af_heart) or elevenlabs:VOICE_ID:MODEL. Leave empty to keep the current one.
+        default: ''
 
 permissions:
   contents: write
@@ -49,6 +49,8 @@ jobs:
           [ -f kokoro-v1.0.onnx ] || curl -sSLO $base/kokoro-v1.0.onnx
           [ -f voices-v1.0.bin ] || curl -sSLO $base/voices-v1.0.bin
       - name: Record new or changed lines
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           node --no-warnings --experimental-strip-types scripts/narration/list-lines.mjs > /tmp/lines.json
           voice="${{ inputs.voice }}"
