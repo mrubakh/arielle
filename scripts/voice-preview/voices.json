@@ -12,6 +12,10 @@
     "Brian": "nPczCjzI2devNBz1zQrb",
     "George": "JBFqnCBsd6RMkjVDRZzb"
   },
-  "compare_voices": ["Sarah", "Jessica"],
-  "include_my_voices": 4
+  "compare_voices": [
+    "Sarah",
+    "Jessica"
+  ],
+  "include_my_voices": 4,
+  "run": 1
 }
