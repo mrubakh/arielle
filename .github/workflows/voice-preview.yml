@@ -25,6 +25,7 @@ jobs:
         run: python scripts/voice-preview/make.py
       - name: Commit the samples
         run: |
+          [ -d voice-previews ] || { echo "No samples recorded."; exit 0; }
           git add voice-previews
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "Mark Rubakh"
