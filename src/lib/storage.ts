@@ -7,7 +7,7 @@ export type Settings = {
   rate: number;
   length: 'auto' | 'short' | 'long';
   /** Background music under stories. */
-  background: 'off' | 'pad' | 'rain' | 'piano';
+  background: 'off' | 'pad' | 'rain' | 'waves';
   /** Music volume slider position, 0 to 1. */
   backgroundVolume: number;
   /** Which narrator reads the stories, an id from NARRATION_VOICES. */
@@ -50,6 +50,8 @@ export async function loadSettings(): Promise<Settings> {
   try {
     const raw = await AsyncStorage.getItem(SETTINGS_KEY);
     cache = { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
+    // Piano was removed; anything unknown falls back to no music.
+    if (!['off', 'pad', 'rain', 'waves'].includes(cache!.background)) cache!.background = 'off';
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }

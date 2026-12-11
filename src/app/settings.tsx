@@ -7,7 +7,7 @@ import { Button, Card, Chip } from '../components/ui';
 import { SpeakHandle, speak } from '../lib/narrator';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_PREVIEW } from '../lib/lines';
-import { BACKGROUNDS, BackgroundKind, applyBackground, setBackgroundVolumeLive } from '../lib/ambience';
+import { BACKGROUNDS, BackgroundKind, applyBackground, endBackgroundPreview, setBackgroundVolumeLive } from '../lib/ambience';
 import { Slider } from '../components/Slider';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
@@ -18,7 +18,13 @@ export default function SettingsScreen() {
   const [s, update] = useSettings();
   const [testing, setTesting] = useState(false);
   const test = useRef<SpeakHandle | undefined>(undefined);
-  useEffect(() => () => test.current?.stop(), []);
+  useEffect(
+    () => () => {
+      test.current?.stop();
+      endBackgroundPreview();
+    },
+    [],
+  );
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = useContentWidth();
@@ -69,7 +75,7 @@ export default function SettingsScreen() {
           <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
         </Section>
 
-        <Section title="Background music" note="Plays softly under each story. Tap one to hear a sample.">
+        <Section title="Background music" note="Plays quietly under stories only, never on its own. Tap one to hear a short sample.">
           <Chip label="Off" selected={s.background === 'off'} onPress={() => {
               update({ background: 'off' });
               applyBackground('off', s.backgroundVolume);

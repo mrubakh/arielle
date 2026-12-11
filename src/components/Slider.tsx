@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { PanResponder, View } from 'react-native';
+import { PanResponder, Platform, View } from 'react-native';
 
 import { colors } from '../theme';
 
@@ -11,6 +11,9 @@ type Props = {
   onDone?: (v: number) => void;
   label: string;
 };
+
+/** On the web, stop the page from scrolling or selecting text while a finger drags the slider. */
+const WEB_TOUCH: any = Platform.OS === 'web' ? { touchAction: 'none', cursor: 'pointer', userSelect: 'none' } : null;
 
 /** A simple 0-to-1 slider, built from plain views so it works the same on phone and web. */
 export function Slider({ value, onChange, onDone, label }: Props) {
@@ -60,7 +63,7 @@ export function Slider({ value, onChange, onDone, label }: Props) {
     <View
       ref={view}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{ height: 44, justifyContent: 'center' }}
+      style={[{ height: 44, justifyContent: 'center' }, WEB_TOUCH]}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}

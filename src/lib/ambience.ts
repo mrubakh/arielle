@@ -1,129 +1,132 @@
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { Platform } from 'react-native';
 
+import { createLoop, type LoopPlayer } from './loopPlayer';
 import { loadSettings } from './storage';
 
 /** Background music that plays softly under stories. All three are generated, seamless loops. */
 export const BACKGROUNDS = {
   pad: { label: 'Soft pad', source: require('../../assets/sound/pad.mp3') },
   rain: { label: 'Rain', source: require('../../assets/sound/rain.mp3') },
-  piano: { label: 'Piano', source: require('../../assets/sound/piano.mp3') },
+  waves: { label: 'Ocean', source: require('../../assets/sound/waves.mp3') },
 } as const;
 
 export type BackgroundKind = keyof typeof BACKGROUNDS;
 
-/** The loudest the music ever plays, far below Arielle's voice. */
+/** The loudest the music ever plays, far below the narrator's voice. */
 const MAX_VOLUME = 0.05;
+/** The slider covers this many decibels, so each step sounds like the same change. */
+const RANGE_DB = 30;
 
-/** Maps the Settings slider (0 to 1) to a player volume, with finer control at the quiet end. */
+/** Maps the Settings slider (0 to 1) to a player volume. 0 is silent; the rest is even in loudness. */
 export function volumeFor(position: number): number {
   const p = Math.min(1, Math.max(0, position));
-  return MAX_VOLUME * Math.pow(p, 1.6);
+  if (p <= 0.001) return 0;
+  return MAX_VOLUME * Math.pow(10, ((p - 1) * RANGE_DB) / 20);
 }
 
-let player: AudioPlayer | undefined;
+let player: LoopPlayer | undefined;
 let playerKind: BackgroundKind | undefined;
-let fade: ReturnType<typeof setInterval> | undefined;
+/** Pauses the player once a fade-out ends. */
+let pauseTimer: ReturnType<typeof setTimeout> | undefined;
+/** Starts a fade-out later (after a story, or after a Settings sample). */
 let stopTimer: ReturnType<typeof setTimeout> | undefined;
-/** True while Arielle is talking (a story or the voice test). */
+/** True while a story or the voice test is playing. */
 let speaking = false;
 
-function fadeTo(to: number, ms: number, then?: () => void) {
-  if (!player) return;
-  if (fade) clearInterval(fade);
-  const p = player;
-  const from = p.volume;
-  const steps = Math.max(1, Math.round(ms / 50));
-  let i = 0;
-  fade = setInterval(() => {
-    i++;
-    if (player !== p) return clearInterval(fade);
-    p.volume = Math.min(1, Math.max(0, i >= steps ? to : from + ((to - from) * i) / steps));
-    if (i >= steps) {
-      clearInterval(fade);
-      fade = undefined;
-      then?.();
-    }
-  }, 50);
-}
-
-function cancelStop() {
+function clearTimers() {
+  if (pauseTimer) clearTimeout(pauseTimer);
   if (stopTimer) clearTimeout(stopTimer);
-  stopTimer = undefined;
+  pauseTimer = stopTimer = undefined;
 }
 
 function start(kind: BackgroundKind, position: number, fadeMs = 1200) {
-  cancelStop();
+  clearTimers();
   try {
     if (player && playerKind !== kind) {
       player.remove();
       player = undefined;
     }
     if (!player) {
-      player = createAudioPlayer(BACKGROUNDS[kind].source);
-      player.loop = true;
-      player.volume = 0;
+      player = createLoop(BACKGROUNDS[kind].source);
       playerKind = kind;
     }
     player.play();
-    fadeTo(volumeFor(position), fadeMs);
+    player.setVolume(volumeFor(position), fadeMs);
   } catch {}
 }
 
-/** Fades the music out and pauses it. */
+/** Fades the music out, then pauses it. */
 function stop(fadeMs: number) {
-  cancelStop();
-  fadeTo(0, fadeMs, () => {
+  clearTimers();
+  const p = player;
+  if (!p) return;
+  try {
+    p.setVolume(0, fadeMs);
+  } catch {}
+  pauseTimer = setTimeout(() => {
     try {
-      player?.pause();
+      p.pause();
     } catch {}
-  });
+  }, fadeMs + 50);
 }
 
-/** Softly brings in the music under a story, if the runner has one picked. */
+function stopLater(afterMs: number, fadeMs: number) {
+  if (stopTimer) clearTimeout(stopTimer);
+  stopTimer = setTimeout(() => stop(fadeMs), afterMs);
+}
+
+/** Softly brings in the music under a story, if one is picked. */
 export function backgroundIn() {
   speaking = true;
-  cancelStop();
+  clearTimers();
   loadSettings()
     .then((s) => {
-      if (s.background === 'off' || !speaking) return;
-      start(s.background, s.backgroundVolume);
+      if (s.background === 'off' || !(s.background in BACKGROUNDS) || !speaking) return;
+      start(s.background as BackgroundKind, s.backgroundVolume);
     })
     .catch(() => {});
 }
 
 /** Lets the music linger a moment after a story, then fades it out. */
-export function backgroundOut(delayMs = 1500) {
+export function backgroundOut(delayMs = 600) {
   speaking = false;
   if (!player) return;
-  cancelStop();
-  stopTimer = setTimeout(() => stop(1800), delayMs);
+  if (delayMs <= 0) stop(300);
+  else stopLater(delayMs, 1000);
 }
 
 /**
  * Applies a change from Settings right away. Off stops the music now. A sound change
- * plays at once: under Arielle if she is talking, or as a short sample.
+ * plays at once: under the voice if it is talking, otherwise as a short sample.
  */
 export function applyBackground(kind: BackgroundKind | 'off', position: number) {
   if (kind === 'off') {
-    stop(250);
+    stop(200);
     return;
   }
-  start(kind, position, 400);
-  if (!speaking) stopTimer = setTimeout(() => stop(1500), 4000);
+  start(kind, position, 300);
+  if (!speaking) stopLater(4000, 1200);
 }
 
 /** Follows the volume slider live while it is dragged, playing the music so you can hear it. */
 export function setBackgroundVolumeLive(kind: BackgroundKind | 'off', position: number) {
   if (kind === 'off') return;
-  cancelStop();
-  if (fade) clearInterval(fade);
-  fade = undefined;
+  clearTimers();
   try {
-    if (!player || playerKind !== kind) start(kind, position, 150);
-    else {
-      if (!player.playing) player.play();
-      player.volume = volumeFor(position);
-    }
+    if (!player || playerKind !== kind || !player.playing) start(kind, position, 120);
+    else player.setVolume(volumeFor(position), 60);
   } catch {}
-  if (!speaking) stopTimer = setTimeout(() => stop(1200), 3000);
+  if (!speaking) stopLater(2500, 1000);
 }
+
+/** Call when leaving Settings: a sample stops at once, music under a story carries on. */
+export function endBackgroundPreview() {
+  if (!speaking) stop(200);
+}
+
+/** For tests and debugging: what the music is doing now. */
+export function backgroundState() {
+  return { kind: playerKind, playing: !!player?.playing, volume: player?.volume ?? 0, speaking };
+}
+
+if (Platform.OS === 'web' && typeof window !== 'undefined') (window as any).__arielleMusic = backgroundState;
