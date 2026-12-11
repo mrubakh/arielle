@@ -3,11 +3,11 @@
  * script (scripts/narration) can list every sentence it needs to record.
  */
 
-// Lines name the app, not the narrator, since more than one voice reads them.
-export const WELCOME = 'Welcome to Arielle.';
-export const ENJOY_LINE = 'Enjoy your run.';
-export const EXPLORE_INTRO = 'Welcome to Arielle. I’ll tell you about the places around you as you go.';
-export const SETTINGS_PREVIEW = 'Hi there. I’ll tell you the stories of the places you run past.';
+// Arielle is the narrator's name too: one voice, one character.
+export const WELCOME = 'Hey, it’s Arielle.';
+export const ENJOY_LINE = 'Hey, it’s Arielle. Have a great run.';
+export const EXPLORE_INTRO = 'Hey, it’s Arielle. Run wherever you like, and whenever you pass somewhere with a good story, I’ll tell you about it.';
+export const SETTINGS_PREVIEW = 'Hi, I’m Arielle, your running buddy. Whenever we pass somewhere with a good story, I’ll tell it to you.';
 
 /** Farther than this, Arielle says the first story is "a little way off" instead of a number. */
 const MAX_MI = 3;
@@ -15,19 +15,19 @@ const MAX_KM = 5;
 
 export function distanceSentence(firstInM: number, unitsMi: boolean): string {
   if (unitsMi) {
-    if (firstInM < 160) return 'Your first one is just ahead.';
+    if (firstInM < 160) return 'The first one’s just ahead.';
     const mi = firstInM / 1609.344;
-    if (mi > MAX_MI) return 'Your first one is a little way off.';
-    return `Your first one is in about ${mi.toFixed(1)} miles.`;
+    if (mi > MAX_MI) return 'The first one’s a little way off.';
+    return `The first one’s about ${mi.toFixed(1)} miles away.`;
   }
-  if (firstInM < 150) return 'Your first one is just ahead.';
+  if (firstInM < 150) return 'The first one’s just ahead.';
   const km = firstInM / 1000;
-  if (km > MAX_KM) return 'Your first one is a little way off.';
-  return `Your first one is in about ${km.toFixed(1)} kilometers.`;
+  if (km > MAX_KM) return 'The first one’s a little way off.';
+  return `The first one’s about ${km.toFixed(1)} kilometers away.`;
 }
 
 export function routeSentence(routeName: string, storyCount: number): string {
-  return `${routeName}, with ${storyCount} stories.`;
+  return `Today it’s ${routeName.replace(/^The /, 'the ')}, and I’ve got ${storyCount} stories for you along the way.`;
 }
 
 export function introLine(routeName: string, storyCount: number, firstInM: number, unitsMi: boolean): string {
@@ -38,9 +38,9 @@ export function introLine(routeName: string, storyCount: number, firstInM: numbe
 export function fixedLines(routes: { name: string; stories: unknown[] }[]): string[] {
   const out = new Set<string>([ENJOY_LINE, EXPLORE_INTRO, SETTINGS_PREVIEW, WELCOME]);
   for (const r of routes) out.add(routeSentence(r.name, r.stories.length));
-  out.add('Your first one is just ahead.');
-  out.add('Your first one is a little way off.');
-  for (let i = 1; i <= MAX_MI * 10; i++) out.add(`Your first one is in about ${(i / 10).toFixed(1)} miles.`);
-  for (let i = 1; i <= MAX_KM * 10; i++) out.add(`Your first one is in about ${(i / 10).toFixed(1)} kilometers.`);
+  out.add('The first one’s just ahead.');
+  out.add('The first one’s a little way off.');
+  for (let i = 1; i <= MAX_MI * 10; i++) out.add(`The first one’s about ${(i / 10).toFixed(1)} miles away.`);
+  for (let i = 1; i <= MAX_KM * 10; i++) out.add(`The first one’s about ${(i / 10).toFixed(1)} kilometers away.`);
   return [...out];
 }
