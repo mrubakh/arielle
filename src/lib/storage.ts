@@ -10,6 +10,8 @@ export type Settings = {
   background: 'off' | 'pad' | 'rain' | 'waves';
   /** Music volume slider position, 0 to 1. */
   backgroundVolume: number;
+  /** Which volume scale backgroundVolume was saved on; older saves are reset to the middle. */
+  volumeScale?: number;
   /** Which narrator reads the stories, an id from NARRATION_VOICES. */
   narrator: string;
   onboarded: boolean;
@@ -35,7 +37,7 @@ export type RunRecord = {
 const SETTINGS_KEY = 'arielle.settings.v1';
 const RUNS_KEY = 'arielle.runs.v1';
 
-export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.4, narrator: 'matilda', onboarded: false };
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.5, volumeScale: 2, narrator: 'matilda', onboarded: false };
 
 let cache: Settings | null = null;
 const listeners = new Set<(s: Settings) => void>();
@@ -49,9 +51,15 @@ export async function loadSettings(): Promise<Settings> {
   if (cache) return cache;
   try {
     const raw = await AsyncStorage.getItem(SETTINGS_KEY);
-    cache = { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
+    const saved = raw ? JSON.parse(raw) : {};
+    cache = { ...DEFAULT_SETTINGS, ...saved };
     // Piano was removed; anything unknown falls back to no music.
     if (!['off', 'pad', 'rain', 'waves'].includes(cache!.background)) cache!.background = 'off';
+    if (saved.backgroundVolume !== undefined && saved.volumeScale !== 2) {
+      // The old scale topped out far quieter, so an old setting would be nearly silent now.
+      cache!.backgroundVolume = 0.5;
+      cache!.volumeScale = 2;
+    }
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }

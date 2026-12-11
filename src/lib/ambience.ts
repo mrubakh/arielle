@@ -12,8 +12,8 @@ export const BACKGROUNDS = {
 
 export type BackgroundKind = keyof typeof BACKGROUNDS;
 
-/** The loudest the music ever plays, far below the narrator's voice. */
-const MAX_VOLUME = 0.05;
+/** The loudest the music ever plays: clearly under the narrator's voice. */
+const MAX_VOLUME = 0.5;
 /** The slider covers this many decibels, so each step sounds like the same change. */
 const RANGE_DB = 30;
 

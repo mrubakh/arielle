@@ -17,6 +17,8 @@ import { colors, type } from '../theme';
 export default function SettingsScreen() {
   const [s, update] = useSettings();
   const [testing, setTesting] = useState(false);
+  /** The slider's position while a finger is on it, so the percentage follows live. */
+  const [dragVol, setDragVol] = useState<number | null>(null);
   const test = useRef<SpeakHandle | undefined>(undefined);
   useEffect(
     () => () => {
@@ -96,13 +98,19 @@ export default function SettingsScreen() {
           <View style={{ marginTop: 22 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
               <Text style={type.label}>Music volume</Text>
-              <Text style={[type.label, { color: colors.textDim }]}>{Math.round(s.backgroundVolume * 100)}%</Text>
+              <Text style={[type.label, { color: colors.textDim }]}>{Math.round((dragVol ?? s.backgroundVolume) * 100)}%</Text>
             </View>
             <Slider
               label="Music volume"
               value={s.backgroundVolume}
-              onChange={(v) => setBackgroundVolumeLive(s.background, v)}
-              onDone={(v) => update({ backgroundVolume: v })}
+              onChange={(v) => {
+                setDragVol(v);
+                setBackgroundVolumeLive(s.background, v);
+              }}
+              onDone={(v) => {
+                update({ backgroundVolume: v });
+                setDragVol(null);
+              }}
             />
           </View>
         )}
