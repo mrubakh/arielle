@@ -1,50 +1,14 @@
 import { Asset } from 'expo-asset';
 
 import type { LoopPlayer } from './loopPlayer';
+import { context } from './webAudio';
 
 /**
  * Web version, built on the Web Audio API. A gain node sets the volume, because
  * iPhone Safari ignores the volume of an <audio> element, which made the music
  * full volume there with a slider that did nothing.
  */
-let ctx: AudioContext | undefined;
 const buffers = new Map<number, Promise<AudioBuffer>>();
-
-function context(): AudioContext {
-  if (!ctx) {
-    // iPhone: Web Audio is silenced by the ring/silent switch unless the page asks for
-    // "playback", the same treatment the narrator's voice already gets.
-    try {
-      const session = (navigator as any).audioSession;
-      if (session && session.type !== 'playback') session.type = 'playback';
-    } catch {}
-    const C = (window as any).AudioContext || (window as any).webkitAudioContext;
-    ctx = new C() as AudioContext;
-  }
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
-  return ctx;
-}
-
-/**
- * Browsers (iPhone Safari above all) only let sound start from inside a tap. Music under a
- * story starts a moment after the tap, so wake the audio on the first touch anywhere and
- * keep it awake, playing one silent sample to fully unlock it.
- */
-function unlock() {
-  try {
-    const c = context();
-    const b = c.createBuffer(1, 1, 22050);
-    const src = c.createBufferSource();
-    src.buffer = b;
-    src.connect(c.destination);
-    src.start(0);
-  } catch {}
-}
-if (typeof document !== 'undefined') {
-  for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) {
-    document.addEventListener(ev, unlock, { capture: true, passive: true });
-  }
-}
 
 function load(source: number): Promise<AudioBuffer> {
   let b = buffers.get(source);

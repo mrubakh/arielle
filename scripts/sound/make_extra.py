@@ -42,7 +42,7 @@ for _ in range(900):
     blip = np.sin(2 * np.pi * f * d) * np.exp(-d / 0.006) * rng.uniform(0.05, 0.2)
     p = rng.uniform(0, 1)
     drops[idx, 0] += blip * (1 - p); drops[idx, 1] += blip * p
-save('rain.mp3', rain * 0.8 + drops)
+save('rain.mp3', rain * 0.8 + drops, target_rms=0.12)
 
 # Ocean: slow swells of soft surf, each wave rising and washing out over 8 to 12 seconds.
 DUR = 72.0; N = int(SR * DUR)
@@ -68,4 +68,25 @@ for ch, ph in ((0, 0.0), (1, 0.6)):
     body = band(60, 900, 1.2) * e
     hiss = band(800, 5000, 0.6) * e ** 2.2 * 0.35   # the bright wash only at the crest
     waves[:, ch] = body + hiss
-save('waves.mp3', waves, target_rms=0.06)
+save('waves.mp3', waves, target_rms=0.12)
+
+# Trees: wind moving through leafy branches. A soft low whoosh rises and falls in gusts,
+# and the leaves rustle brighter at the top of each gust. Envelopes use whole cycles per
+# loop and the noise is circular, so it loops without a seam.
+DUR = 80.0; N = int(SR * DUR); t = np.arange(N) / SR
+def smooth_env(periods, seed):
+    r = np.random.default_rng(seed)
+    e = np.zeros(N)
+    for per in periods:
+        k = max(1, round(DUR / per))
+        e += r.uniform(0.5, 1.0) * np.sin(2 * np.pi * k * t / DUR + r.uniform(0, 2 * np.pi))
+    e = (e - e.min()) / (e.max() - e.min())
+    return e
+trees = np.zeros((N, 2))
+for ch in range(2):
+    gust = 0.2 + 0.8 * smooth_env([16, 11, 7.5, 5], 10 + ch) ** 1.5
+    flutter = 0.55 + 0.45 * smooth_env([0.31, 0.23, 0.17, 0.13, 0.11], 20 + ch)
+    whoosh = band(120, 900, 1.4) * gust
+    leaves = band(1400, 6500, 0.3) * (gust ** 2.2) * flutter * 0.45
+    trees[:, ch] = whoosh + leaves
+save('trees.mp3', trees, target_rms=0.12)

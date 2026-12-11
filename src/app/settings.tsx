@@ -4,7 +4,7 @@ import { useContentWidth } from '../lib/layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card, Chip } from '../components/ui';
-import { SpeakHandle, speak } from '../lib/narrator';
+import { SpeakHandle, setVoiceVolumeLive, speak } from '../lib/narrator';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_PREVIEW } from '../lib/lines';
 import { BACKGROUNDS, BackgroundKind, applyBackground, endBackgroundPreview, setBackgroundVolumeLive } from '../lib/ambience';
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const [testing, setTesting] = useState(false);
   /** The slider's position while a finger is on it, so the percentage follows live. */
   const [dragVol, setDragVol] = useState<number | null>(null);
+  const [dragVoice, setDragVoice] = useState<number | null>(null);
   const test = useRef<SpeakHandle | undefined>(undefined);
   useEffect(
     () => () => {
@@ -77,7 +78,7 @@ export default function SettingsScreen() {
           <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
         </Section>
 
-        <Section title="Background music" note="Plays quietly under stories only, never on its own. Tap one to hear a short sample.">
+        <Section title="Background music" note="Plays under stories only, never on its own. Tap one to hear a short sample.">
           <Chip label="Off" selected={s.background === 'off'} onPress={() => {
               update({ background: 'off' });
               applyBackground('off', s.backgroundVolume);
@@ -94,15 +95,28 @@ export default function SettingsScreen() {
             />
           ))}
         </Section>
-        {s.background !== 'off' && (
-          <View style={{ marginTop: 22 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
-              <Text style={type.label}>Music volume</Text>
-              <Text style={[type.label, { color: colors.textDim }]}>{Math.round((dragVol ?? s.backgroundVolume) * 100)}%</Text>
-            </View>
-            <Slider
-              label="Music volume"
-              value={s.backgroundVolume}
+        <View style={{ marginTop: 26 }}>
+          <Text style={[type.label, { marginBottom: 4 }]}>Volume</Text>
+          <VolumeRow
+            label="Voice"
+            value={dragVoice ?? s.voiceVolume}
+            onChange={(v) => {
+              setDragVoice(v);
+              setVoiceVolumeLive(v);
+            }}
+            onDone={(v) => {
+              update({ voiceVolume: v });
+              setDragVoice(null);
+              if (!test.current || !testing) {
+                setTesting(true);
+                test.current = speak(SETTINGS_PREVIEW, s.rate, () => setTesting(false));
+              }
+            }}
+          />
+          {s.background !== 'off' && (
+            <VolumeRow
+              label="Music"
+              value={dragVol ?? s.backgroundVolume}
               onChange={(v) => {
                 setDragVol(v);
                 setBackgroundVolumeLive(s.background, v);
@@ -112,8 +126,8 @@ export default function SettingsScreen() {
                 setDragVol(null);
               }}
             />
-          </View>
-        )}
+          )}
+        </View>
 
         <Button
           kind="secondary"
@@ -141,6 +155,18 @@ export default function SettingsScreen() {
         </Card>
       </View>
     </ScrollView>
+  );
+}
+
+function VolumeRow({ label, value, onChange, onDone }: { label: string; value: number; onChange: (v: number) => void; onDone: (v: number) => void }) {
+  return (
+    <View style={{ marginTop: 10 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={[type.body, { fontWeight: '600' }]}>{label}</Text>
+        <Text style={[type.body, { color: colors.textDim, fontVariant: ['tabular-nums'] }]}>{Math.round(value * 100)}%</Text>
+      </View>
+      <Slider label={`${label} volume`} value={value} onChange={onChange} onDone={onDone} />
+    </View>
   );
 }
 

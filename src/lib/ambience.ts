@@ -3,19 +3,20 @@ import { Platform } from 'react-native';
 import { createLoop, type LoopPlayer } from './loopPlayer';
 import { loadSettings } from './storage';
 
-/** Background music that plays softly under stories. All three are generated, seamless loops. */
+/** Background sounds that play under stories. All are generated, seamless loops. */
 export const BACKGROUNDS = {
   pad: { label: 'Soft pad', source: require('../../assets/sound/pad.mp3') },
   rain: { label: 'Rain', source: require('../../assets/sound/rain.mp3') },
   waves: { label: 'Ocean', source: require('../../assets/sound/waves.mp3') },
+  trees: { label: 'Trees', source: require('../../assets/sound/trees.mp3') },
 } as const;
 
 export type BackgroundKind = keyof typeof BACKGROUNDS;
 
-/** The loudest the music ever plays: clearly under the narrator's voice. */
-const MAX_VOLUME = 0.5;
+/** At the top of the slider the music is about as loud as the voice. */
+const MAX_VOLUME = 1;
 /** The slider covers this many decibels, so each step sounds like the same change. */
-const RANGE_DB = 30;
+const RANGE_DB = 36;
 
 /** Maps the Settings slider (0 to 1) to a player volume. 0 is silent; the rest is even in loudness. */
 export function volumeFor(position: number): number {

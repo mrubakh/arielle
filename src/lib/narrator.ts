@@ -1,4 +1,5 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import { setAudioModeAsync } from 'expo-audio';
+import { createClip, type Clip } from './clipPlayer';
 import * as Speech from 'expo-speech';
 import { NARRATION, NARRATION_VOICES } from '../data/narration';
 import { currentSettings, loadSettings } from './storage';
@@ -63,15 +64,27 @@ function recordingsFor(text: string, voice?: string): number[] | undefined {
   return undefined;
 }
 
-let current: AudioPlayer | undefined;
+let current: Clip | undefined;
 
 function releaseCurrent() {
   const p = current;
   current = undefined;
   if (!p) return;
   try {
-    p.pause();
     p.remove();
+  } catch {}
+}
+
+/** The narrator's loudness for a Settings slider position: 0 to 1 covers -24 dB to full. */
+export function voiceVolumeFor(position: number): number {
+  const p = Math.min(1, Math.max(0.05, position));
+  return p >= 0.999 ? 1 : Math.pow(10, ((p - 1) * 24) / 20);
+}
+
+/** Changes the voice volume now, including a line that is already playing. */
+export function setVoiceVolumeLive(position: number) {
+  try {
+    current?.setVolume(voiceVolumeFor(position));
   } catch {}
 }
 
@@ -106,17 +119,14 @@ export function speak(text: string, rate: number, onDone: () => void, voice?: st
       if (finished) return;
       if (i >= clips.length) return doneOnce();
       try {
-        const player = createAudioPlayer(clips[i++]);
-        current = player;
-        player.setPlaybackRate(rate, 'high');
-        player.addListener('playbackStatusUpdate', (status) => {
-          if (player !== current) return;
-          if (status.didJustFinish) {
-            releaseCurrent();
-            setTimeout(playPiece, 120);
-          }
+        const pos = currentSettings()?.voiceVolume ?? 1;
+        const clip: Clip = createClip(clips[i++], rate, voiceVolumeFor(pos), () => {
+          if (clip !== current) return;
+          releaseCurrent();
+          setTimeout(playPiece, 120);
         });
-        player.play();
+        current = clip;
+        clip.play();
       } catch {
         releaseCurrent();
         doneOnce();
