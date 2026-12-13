@@ -6,6 +6,16 @@ export type Settings = {
   /** Speech rate, 0.8 to 1.2. */
   rate: number;
   length: 'auto' | 'short' | 'long';
+  /** Background music under stories. */
+  background: 'off' | 'pad' | 'rain' | 'waves' | 'trees';
+  /** Music volume slider position, 0 to 1. */
+  backgroundVolume: number;
+  /** Which volume scale backgroundVolume was saved on; older saves are reset to the middle. */
+  volumeScale?: number;
+  /** Voice volume slider position, 0 to 1 (1 is full volume). */
+  voiceVolume: number;
+  /** Which narrator reads the stories, an id from NARRATION_VOICES. */
+  narrator: string;
   onboarded: boolean;
 };
 
@@ -18,21 +28,40 @@ export type RunRecord = {
   distanceM: number;
   durationS: number;
   stories: string[];
+  /** Story ids, for drawing the recap map. */
+  storyIds?: string[];
+  /** A thinned copy of the GPS trail, [lat, lng] pairs. */
+  trail?: [number, number][];
+  /** Set once the stories were added to a Strava activity. */
+  stravaActivity?: string;
 };
 
 const SETTINGS_KEY = 'arielle.settings.v1';
 const RUNS_KEY = 'arielle.runs.v1';
 
-export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', onboarded: false };
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.5, volumeScale: 2, voiceVolume: 1, narrator: 'matilda', onboarded: false };
 
 let cache: Settings | null = null;
 const listeners = new Set<(s: Settings) => void>();
+
+/** The settings already loaded, if any. */
+export function currentSettings(): Settings | null {
+  return cache;
+}
 
 export async function loadSettings(): Promise<Settings> {
   if (cache) return cache;
   try {
     const raw = await AsyncStorage.getItem(SETTINGS_KEY);
-    cache = { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
+    const saved = raw ? JSON.parse(raw) : {};
+    cache = { ...DEFAULT_SETTINGS, ...saved };
+    // Piano was removed; anything unknown falls back to no music.
+    if (!['off', 'pad', 'rain', 'waves', 'trees'].includes(cache!.background)) cache!.background = 'off';
+    if (saved.backgroundVolume !== undefined && saved.volumeScale !== 2) {
+      // The old scale topped out far quieter, so an old setting would be nearly silent now.
+      cache!.backgroundVolume = 0.5;
+      cache!.volumeScale = 2;
+    }
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }
@@ -74,6 +103,11 @@ export async function loadRuns(): Promise<RunRecord[]> {
 export async function saveRun(run: RunRecord): Promise<void> {
   const runs = await loadRuns();
   await AsyncStorage.setItem(RUNS_KEY, JSON.stringify([run, ...runs].slice(0, 200)));
+}
+
+export async function updateRun(id: string, patch: Partial<RunRecord>): Promise<void> {
+  const runs = await loadRuns();
+  await AsyncStorage.setItem(RUNS_KEY, JSON.stringify(runs.map((r) => (r.id === id ? { ...r, ...patch } : r))));
 }
 
 export async function deleteRun(id: string): Promise<void> {

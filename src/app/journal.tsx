@@ -6,12 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Card } from '../components/ui';
 import { formatDistance, formatDuration } from '../lib/geo';
-import { deleteRun, loadRuns, RunRecord, useSettings } from '../lib/storage';
+import { deleteRun, loadRuns, RunRecord, updateRun, useSettings } from '../lib/storage';
+import { addToStrava, useStrava } from '../lib/strava';
 import { colors, type } from '../theme';
 
 export default function Journal() {
   const [settings] = useSettings();
   const [runs, setRuns] = useState<RunRecord[]>([]);
+  const strava = useStrava();
+  const [stravaMsg, setStravaMsg] = useState<Record<string, string>>({});
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = useContentWidth();
@@ -77,6 +80,28 @@ export default function Journal() {
               <Text style={[type.dim, { marginTop: 10, fontSize: 14 }]} numberOfLines={3}>
                 {r.stories.join(' · ')}
               </Text>
+            )}
+            {r.mode !== 'demo' && r.stories.length > 0 && (r.stravaActivity || strava?.canWrite) && (
+              <View style={{ marginTop: 10 }}>
+                {r.stravaActivity ? (
+                  <Text style={[type.dim, { fontSize: 14, color: '#FC5200' }]}>On Strava: {r.stravaActivity}</Text>
+                ) : (
+                  <Button
+                    kind="ghost"
+                    label="Add stories to Strava"
+                    onPress={async () => {
+                      try {
+                        const name = await addToStrava(r.date, r.title, r.stories);
+                        await updateRun(r.id, { stravaActivity: name });
+                        setRuns(await loadRuns());
+                      } catch (e: any) {
+                        setStravaMsg((m) => ({ ...m, [r.id]: e?.message ?? 'Could not reach Strava.' }));
+                      }
+                    }}
+                  />
+                )}
+                {!!stravaMsg[r.id] && <Text style={[type.dim, { fontSize: 14 }]}>{stravaMsg[r.id]}</Text>}
+              </View>
             )}
           </Card>
         ))}

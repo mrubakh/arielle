@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteMap } from '../components/RouteMap';
 import { Card } from '../components/ui';
 import { ROUTES } from '../data/routes';
+import { Wordmark } from '../components/Wordmark';
+import { routeForUsualRun } from '../components/StravaCard';
+import { useStrava } from '../lib/strava';
 import { formatShortDistance } from '../lib/geo';
 import { useSettings } from '../lib/storage';
 import { colors, radius, type } from '../theme';
@@ -21,6 +24,8 @@ function greeting() {
 
 export default function Home() {
   const [settings] = useSettings();
+  const strava = useStrava();
+  const fit = routeForUsualRun(strava?.typicalM);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = useContentWidth();
@@ -41,17 +46,59 @@ export default function Home() {
             <TopLink label="Settings" onPress={() => router.push('/settings')} />
           </View>
         </View>
-        <Text style={[type.hero, { marginTop: 8 }]} accessibilityRole="header">
-          Arielle
-        </Text>
+        <View style={{ marginTop: 10 }} accessibilityRole="header">
+          <Wordmark height={62} />
+        </View>
         <Text style={[type.dim, { fontSize: 17, marginTop: 4 }]}>Stories that run with you.</Text>
 
+        <Card style={{ marginTop: 18 }}>
+          <Text style={type.label}>How it works</Text>
+          <View style={styles.howRow}>
+            <Text style={styles.howIcon}>▶</Text>
+            <Text style={[type.body, { flex: 1 }]}>Pick a route and tap any story to hear it now.</Text>
+          </View>
+          <View style={styles.howRow}>
+            <Text style={styles.howIcon}>◉</Text>
+            <Text style={[type.body, { flex: 1 }]}>Or start auto-play, pocket your phone, and each story plays when you reach it.</Text>
+          </View>
+        </Card>
+
+        <Text style={[type.label, { marginTop: 24, marginBottom: 10 }]}>Pick a route</Text>
+        {ROUTES.map((r) => {
+          const fits = fit?.id === r.id;
+          return (
+          <Pressable
+            key={r.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${r.name}. ${r.stories.length} stories.`}
+            onPress={() => router.push({ pathname: '/route/[id]', params: { id: r.id } })}
+            style={({ pressed }) => [{ marginBottom: 12, opacity: pressed ? 0.9 : 1 }]}
+          >
+            <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+              <View style={styles.thumb}>
+                <RouteMap route={r} width={64} height={84} compact />
+              </View>
+              <View style={{ flex: 1 }}>
+                {fits && <Text style={[type.label, { color: '#FC5200', marginBottom: 2 }]}>Fits your usual run</Text>}
+                <Text style={type.h2}>{r.name}</Text>
+                <Text style={[type.dim, { marginTop: 2 }]}>
+                  {formatShortDistance(r.officialM, settings.units)} · {r.stories.length} stories
+                </Text>
+                <Text style={[type.dim, { marginTop: 6, fontSize: 14 }]} numberOfLines={2}>
+                  {r.blurb}
+                </Text>
+              </View>
+            </Card>
+          </Pressable>
+          );
+        })}
+        <Text style={[type.label, { marginTop: 24, marginBottom: 10 }]}>More ways to listen</Text>
         {/* Hero: demo run */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Watch a demo run of the Central Park loop"
           onPress={() => router.push({ pathname: '/run', params: { mode: 'demo', route: loop.id } })}
-          style={({ pressed }) => [{ marginTop: 24, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
+          style={({ pressed }) => [{ marginTop: 0, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
         >
           <LinearGradient colors={['#20402C', '#0F1E15']} style={styles.hero}>
             <View style={{ flex: 1, justifyContent: 'space-between' }}>
@@ -89,33 +136,8 @@ export default function Home() {
           </Card>
         </Pressable>
 
-        <Text style={[type.label, { marginTop: 30, marginBottom: 10 }]}>Story routes</Text>
-        {ROUTES.map((r) => (
-          <Pressable
-            key={r.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${r.name}. ${r.stories.length} stories.`}
-            onPress={() => router.push({ pathname: '/route/[id]', params: { id: r.id } })}
-            style={({ pressed }) => [{ marginBottom: 12, opacity: pressed ? 0.9 : 1 }]}
-          >
-            <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-              <View style={styles.thumb}>
-                <RouteMap route={r} width={64} height={84} compact />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={type.h2}>{r.name}</Text>
-                <Text style={[type.dim, { marginTop: 2 }]}>
-                  {formatShortDistance(r.officialM, settings.units)} · {r.stories.length} stories
-                </Text>
-                <Text style={[type.dim, { marginTop: 6, fontSize: 14 }]} numberOfLines={2}>
-                  {r.blurb}
-                </Text>
-              </View>
-            </Card>
-          </Pressable>
-        ))}
         <Text style={[type.dim, { textAlign: 'center', marginTop: 18, fontSize: 13, color: colors.textFaint }]}>
-          More cities and race courses are on the way.
+          More cities are on the way.
         </Text>
       </View>
     </ScrollView>
@@ -131,6 +153,8 @@ function TopLink({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  howRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: 10 },
+  howIcon: { color: colors.accent, fontSize: 16, width: 20, marginTop: 3 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   topLink: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.bgCard, borderWidth: 1, borderColor: colors.line },
   hero: { borderRadius: radius.lg, padding: 20, flexDirection: 'row', gap: 10, minHeight: 230, borderWidth: 1, borderColor: '#2E5038' },

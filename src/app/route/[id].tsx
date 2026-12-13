@@ -41,7 +41,7 @@ export default function RouteDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140, alignItems: 'center' }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, alignItems: 'center' }}>
         <View style={{ width: w, paddingHorizontal: 20 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} hitSlop={12} style={styles.back}>
             <Text style={{ color: colors.text, fontSize: 22 }}>‹</Text>
@@ -56,59 +56,62 @@ export default function RouteDetail() {
             <Stat label="About" value={`${minutes} min`} />
           </View>
           <View style={styles.mapWrap}>
-            <RouteMap route={route} width={w - 40} height={Math.min(440, height * 0.48)} />
+            <RouteMap route={route} width={w - 40} height={Math.min(300, height * 0.32)} playedIds={[]} activeId={previewing ?? undefined} />
           </View>
-          <Text style={[type.body, { marginTop: 16, color: colors.textDim }]}>{route.blurb}</Text>
 
-          <Text style={[type.label, { marginTop: 28, marginBottom: 10 }]}>Stories on this route</Text>
-          {route.stories.map((s, i) => (
-            <Card key={s.id} style={{ marginBottom: 10, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-              <View style={styles.num}>
-                <Text style={{ color: colors.accent, fontWeight: '800' }}>{i + 1}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[type.h2, { fontSize: 17 }]}>{s.title}</Text>
-                <Text style={[type.dim, { fontSize: 14, marginTop: 2 }]} numberOfLines={previewing === s.id ? undefined : 2}>
-                  {s.short}
-                </Text>
-              </View>
+          <Card style={{ marginTop: 18, borderColor: colors.accent }}>
+            <Text style={[type.label, { color: colors.accent }]}>Hands free</Text>
+            <Text style={[type.h2, { marginTop: 6 }]}>Auto-play near me</Text>
+            <Text style={[type.dim, { marginTop: 6 }]}>Put your phone in your pocket. Each story starts by itself when you reach its spot.</Text>
+            <Button
+              label="Start auto-play"
+              icon="◉"
+              style={{ marginTop: 14 }}
+              accessibilityHint="Uses your location to play each story when you reach it"
+              onPress={() => {
+                handle.current?.stop();
+                router.push({ pathname: '/run', params: { mode: 'live', route: route.id } });
+              }}
+            />
+          </Card>
+
+          <Text style={[type.label, { marginTop: 28, marginBottom: 4 }]}>Or tap any story to hear it now</Text>
+          <Text style={[type.dim, { fontSize: 14, marginBottom: 12 }]}>Works anywhere, no location needed.</Text>
+          {route.stories.map((s, i) => {
+            const on = previewing === s.id;
+            return (
               <Pressable
+                key={s.id}
                 accessibilityRole="button"
-                accessibilityLabel={previewing === s.id ? `Stop preview of ${s.title}` : `Preview ${s.title}`}
-                onPress={() => preview(s.id, s.short)}
-                style={styles.previewBtn}
-                hitSlop={6}
+                accessibilityLabel={on ? `Stop ${s.title}` : `Play ${s.title}`}
+                onPress={() => preview(s.id, s.long)}
+                style={({ pressed }) => [styles.row, on && styles.rowOn, pressed && { opacity: 0.85 }]}
               >
-                {previewing === s.id ? <Waveform active /> : <Text style={{ color: colors.text, fontSize: 16 }}>▶</Text>}
+                <View style={[styles.play, on && { backgroundColor: colors.text }]}>
+                  {on ? <Text style={{ color: colors.bg, fontSize: 14, fontWeight: '900' }}>■</Text> : <Text style={{ color: colors.bg, fontSize: 16, marginLeft: 2 }}>▶</Text>}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={type.label}>Story {i + 1}</Text>
+                  <Text style={[type.h2, { fontSize: 17, marginTop: 2 }]}>{s.title}</Text>
+                  {on && <View style={{ marginTop: 8 }}><Waveform active /></View>}
+                  {on && <Text style={[type.dim, { fontSize: 14, marginTop: 8 }]}>{s.long}</Text>}
+                </View>
               </Pressable>
-            </Card>
-          ))}
-        </View>
-      </ScrollView>
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 14 }]}>
-        <View style={{ width: w, paddingHorizontal: 20, flexDirection: 'row', gap: 10 }}>
+            );
+          })}
+
           <Button
-            kind="secondary"
-            label="Demo"
-            icon="▶"
-            style={{ flex: 1 }}
-            accessibilityHint="Watch a sped-up run of this route with narration"
+            kind="ghost"
+            label="Not here today? Watch a quick demo"
+            style={{ marginTop: 14 }}
+            accessibilityHint="A sped-up run of this route with every story"
             onPress={() => {
               handle.current?.stop();
               router.push({ pathname: '/run', params: { mode: 'demo', route: route.id } });
             }}
           />
-          <Button
-            label="Start run"
-            style={{ flex: 2 }}
-            accessibilityHint="Uses your location to tell stories as you run this route"
-            onPress={() => {
-              handle.current?.stop();
-              router.push({ pathname: '/run', params: { mode: 'live', route: route.id } });
-            }}
-          />
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -127,6 +130,9 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', marginTop: 18 },
   mapWrap: { marginTop: 18, backgroundColor: colors.bgRaised, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
   num: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', gap: 14, alignItems: 'flex-start', backgroundColor: colors.bgCard, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 10 },
+  rowOn: { borderColor: colors.accent },
+  play: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   previewBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 14, backgroundColor: 'rgba(11,21,16,0.96)', borderTopWidth: 1, borderTopColor: colors.line, alignItems: 'center' },
 });

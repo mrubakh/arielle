@@ -5,6 +5,14 @@ import { Platform } from 'react-native';
 
 import type { Route, Story } from '../data/routes';
 import { distance, LatLng, pathLength, pointAt, projectOnPath } from './geo';
+import { ENJOY_LINE, EXPLORE_INTRO, introLine } from './lines';
+import { stravaTypicalSpeed } from './strava';
+
+/** GPS speed once it is steady; before that, the runner's usual Strava pace, or an easy jog. */
+function runnerSpeed(gps: number): number {
+  if (gps > 1.2) return gps;
+  return stravaTypicalSpeed() ?? 2.6;
+}
 import { SpeakHandle, speak, spokenSeconds, stopSpeaking } from './narrator';
 import type { Settings } from './storage';
 import { fetchNearby, NearbyPlace } from './wiki';
@@ -166,7 +174,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     const pref = settingsRef.current.length;
     if (pref !== 'auto') return pref === 'short' ? st.short : st.long;
     const rate = settingsRef.current.rate;
-    const speed = Math.max(s.current.speed, 1.5);
+    const speed = runnerSpeed(s.current.speed);
     // Time until the story after this one.
     const others = route!.stories.filter((o) => o.id !== st.id && !s.current.played.has(o.id));
     const along = projectOnPath(pos, route!.path).along;
@@ -193,7 +201,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
         const next = nextStory(pos);
         if (!next) return;
         const text = chooseText(next.story, pos);
-        const lead = Math.max(35, Math.min(160, Math.max(r.speed, 1.5) * spokenSeconds(text, settingsRef.current.rate) * 0.3));
+        const lead = Math.max(35, Math.min(160, runnerSpeed(r.speed) * spokenSeconds(text, settingsRef.current.rate) * 0.3));
         const near = distance(pos, next.story.at) < RADIUS_FALLBACK;
         if (next.ahead <= lead || near) enqueue({ id: next.story.id, title: next.story.title, text });
       } else if (mode === 'explore') {
@@ -262,18 +270,11 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
 
     const intro = (firstIn?: number) => {
       const unitsMi = settingsRef.current.units === 'mi';
-      let line = 'Arielle here. Enjoy your run.';
+      let line = ENJOY_LINE;
       if (route && firstIn !== undefined) {
-        const dist = unitsMi
-          ? firstIn < 160
-            ? 'just ahead'
-            : `in about ${(firstIn / 1609.344).toFixed(1)} miles`
-          : firstIn < 150
-            ? 'just ahead'
-            : `in about ${(firstIn / 1000).toFixed(1)} kilometers`;
-        line = `Arielle here. ${route.name}, with ${route.stories.length} stories. Your first one is ${dist}.`;
+        line = introLine(route.name, route.stories.length, firstIn, unitsMi);
       } else if (mode === 'explore') {
-        line = "Arielle here. I'll tell you about the places around you as you go.";
+        line = EXPLORE_INTRO;
       }
       enqueue({ id: `sys-intro-${Date.now()}`, title: 'Arielle', text: line }, true);
     };

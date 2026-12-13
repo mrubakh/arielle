@@ -1,9 +1,15 @@
+import { setAudioModeAsync } from 'expo-audio';
+import { createClip, type Clip } from './clipPlayer';
 import * as Speech from 'expo-speech';
+import { NARRATION, NARRATION_VOICES } from '../data/narration';
+import { currentSettings, loadSettings } from './storage';
+import { clipKey, sentences } from './clipKey';
+import { backgroundIn, backgroundOut } from './ambience';
 
 let preferredVoice: string | undefined;
 let voiceChecked = false;
 
-/** Picks the best-sounding English voice the device has, once. */
+/** Picks the best-sounding English voice the device has, once. Used only for lines with no recording. */
 async function pickVoice() {
   if (voiceChecked) return;
   voiceChecked = true;
@@ -23,31 +29,126 @@ async function pickVoice() {
   }
 }
 
+let audioModeSet = false;
+/** Lower the runner's music while Arielle talks, keep playing with the screen off, ignore the silent switch. */
+function ensureAudioMode() {
+  if (audioModeSet) return;
+  audioModeSet = true;
+  setAudioModeAsync({ interruptionMode: 'duckOthers', shouldPlayInBackground: true, playsInSilentMode: true }).catch(() => {});
+}
+
+loadSettings().catch(() => {});
+
+/** The chosen narrator first, then the others, so a line missing in one voice still sounds human. */
+function voiceOrder(preferred?: string): string[] {
+  const chosen = preferred ?? currentSettings()?.narrator;
+  const ids = NARRATION_VOICES.map((v) => v.id);
+  return chosen && ids.includes(chosen) ? [chosen, ...ids.filter((id) => id !== chosen)] : ids;
+}
+
+/** The recordings for a line in one voice: the whole line, or one per sentence. Undefined if any piece is missing. */
+function recordingsIn(voice: string, text: string): number[] | undefined {
+  const clips = NARRATION[voice];
+  if (!clips) return undefined;
+  const whole = clips[clipKey(text)];
+  if (whole) return [whole];
+  const parts = sentences(text).map((s) => clips[clipKey(s)]);
+  return parts.length && parts.every(Boolean) ? parts : undefined;
+}
+
+function recordingsFor(text: string, voice?: string): number[] | undefined {
+  for (const v of voiceOrder(voice)) {
+    const r = recordingsIn(v, text);
+    if (r) return r;
+  }
+  return undefined;
+}
+
+let current: Clip | undefined;
+
+function releaseCurrent() {
+  const p = current;
+  current = undefined;
+  if (!p) return;
+  try {
+    p.remove();
+  } catch {}
+}
+
+/** The narrator's loudness for a Settings slider position: 0 to 1 covers -24 dB to full. */
+export function voiceVolumeFor(position: number): number {
+  const p = Math.min(1, Math.max(0.05, position));
+  return p >= 0.999 ? 1 : Math.pow(10, ((p - 1) * 24) / 20);
+}
+
+/** Changes the voice volume now, including a line that is already playing. */
+export function setVoiceVolumeLive(position: number) {
+  try {
+    current?.setVolume(voiceVolumeFor(position));
+  } catch {}
+}
+
 export type SpeakHandle = { stop: () => void };
 
-/** Speaks text and resolves when finished or stopped. */
-export function speak(text: string, rate: number, onDone: () => void): SpeakHandle {
+/** Speaks text and resolves when finished or stopped. Uses Arielle's recorded voice when it has one. */
+let speakCount = 0;
+
+/** voice: a narrator id to use instead of the saved choice, e.g. for a preview in Settings. */
+export function speak(text: string, rate: number, onDone: () => void, voice?: string): SpeakHandle {
   let finished = false;
-  const done = () => {
+  const myTurn = ++speakCount;
+  const doneOnce = () => {
     if (finished) return;
     finished = true;
+    clearTimeout(fallback);
+    // Only the latest line controls the music, so an older, replaced line can't stop it.
+    if (myTurn === speakCount) backgroundOut();
     onDone();
   };
+  backgroundIn();
   // Safety net: some browsers never report that speech finished.
-  const fallback = setTimeout(done, (spokenSeconds(text, rate) * 1.8 + 5) * 1000);
-  const original = done;
-  const doneOnce = () => {
-    clearTimeout(fallback);
-    original();
-  };
+  const fallback = setTimeout(doneOnce, (spokenSeconds(text, rate) * 1.8 + 5) * 1000);
+
+  const clips = recordingsFor(text, voice);
+  if (clips) {
+    releaseCurrent();
+    Speech.stop();
+    ensureAudioMode();
+    let i = 0;
+    const playPiece = () => {
+      if (finished) return;
+      if (i >= clips.length) return doneOnce();
+      try {
+        const pos = currentSettings()?.voiceVolume ?? 1;
+        const clip: Clip = createClip(clips[i++], rate, voiceVolumeFor(pos), () => {
+          if (clip !== current) return;
+          releaseCurrent();
+          setTimeout(playPiece, 120);
+        });
+        current = clip;
+        clip.play();
+      } catch {
+        releaseCurrent();
+        doneOnce();
+      }
+    };
+    playPiece();
+    return {
+      stop: () => {
+        releaseCurrent();
+        doneOnce();
+      },
+    };
+  }
+
   pickVoice().finally(() => {
     if (finished) return;
     try {
       Speech.speak(text, {
-      language: 'en-US',
-      voice: preferredVoice,
-      rate,
-      useApplicationAudioSession: false,
+        language: 'en-US',
+        voice: preferredVoice,
+        rate,
+        useApplicationAudioSession: false,
         onDone: doneOnce,
         onStopped: doneOnce,
         onError: doneOnce,
@@ -65,14 +166,29 @@ export function speak(text: string, rate: number, onDone: () => void): SpeakHand
 }
 
 export function stopSpeaking() {
+  backgroundOut(0);
+  releaseCurrent();
   Speech.stop();
 }
 
 export function pauseSpeaking() {
+  backgroundOut(0);
+  if (current) {
+    try {
+      current.pause();
+    } catch {}
+    return;
+  }
   Speech.pause().catch(() => Speech.stop());
 }
 
 export function resumeSpeaking() {
+  if (current) {
+    try {
+      current.play();
+    } catch {}
+    return;
+  }
   Speech.resume().catch(() => {});
 }
 

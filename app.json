@@ -50,6 +50,14 @@
         {
           "locationWhenInUsePermission": "Arielle uses your location during a run to tell you about the places you pass."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
       ]
     ],
     "scheme": "arielle",
