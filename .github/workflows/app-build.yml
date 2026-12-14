@@ -33,6 +33,41 @@ jobs:
       - name: Android install file (APK)
         if: inputs.target != 'ios-testflight'
         run: eas build --platform android --profile preview --non-interactive --no-wait
-      - name: iPhone build, sent to TestFlight
+      # iPhone: needs an App Store Connect team API key (Admin) in four secrets:
+      # ASC_API_KEY_P8 (the .p8 file's text), ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID.
+      # With it, EAS makes the signing certificate and profile itself, so no Mac is needed.
+      - name: Apple key file
         if: inputs.target != 'android-apk'
-        run: eas build --platform ios --profile production --non-interactive --auto-submit --no-wait
+        env:
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for v in P8 KEY_ID ISSUER_ID TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::A secret is missing: ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID and APPLE_TEAM_ID are all needed."; exit 1; fi
+          done
+          printf '%s\n' "$P8" | tr -d '\r' > "$RUNNER_TEMP/asc.p8"
+          grep -q 'BEGIN PRIVATE KEY' "$RUNNER_TEMP/asc.p8" || { echo "::error::ASC_API_KEY_P8 should be the whole text of the .p8 file, starting with -----BEGIN PRIVATE KEY-----"; exit 1; }
+      - name: iPhone build
+        if: inputs.target != 'android-apk'
+        env:
+          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc.p8
+          EXPO_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE || 'INDIVIDUAL' }}
+        run: eas build --platform ios --profile production --non-interactive
+      # Sending to TestFlight needs the app's record in App Store Connect; its Apple ID
+      # number goes in eas.json as submit.production.ios.ascAppId.
+      - name: Send to TestFlight
+        if: inputs.target != 'android-apk'
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          APP_ID=$(jq -r '.submit.production.ios.ascAppId // empty' eas.json)
+          if [ -z "$APP_ID" ]; then echo "::warning::Built, but not sent to TestFlight: add the app in App Store Connect and put its Apple ID in eas.json (ascAppId)."; exit 0; fi
+          jq --arg p "$RUNNER_TEMP/asc.p8" --arg k "$KEY_ID" --arg i "$ISSUER_ID" \
+            '.submit.production.ios += {ascApiKeyPath: $p, ascApiKeyId: $k, ascApiKeyIssuerId: $i}' eas.json > eas.tmp && mv eas.tmp eas.json
+          eas submit --platform ios --profile production --latest --non-interactive
