@@ -8,7 +8,7 @@ import { context } from './webAudio';
  * volume the element is routed through a Web Audio gain node, because iPhone Safari ignores
  * an element's own volume. At full volume it stays unrouted, the safest way to always be heard.
  */
-export function createClip(source: number, rate: number, volume: number, onEnd: () => void): Clip {
+export function createClip(source: number, rate: number, volume: number, onEnd: () => void, _keepSessionOpen = false): Clip {
   const el = new Audio(Asset.fromModule(source).uri);
   el.preload = 'auto';
   el.playbackRate = rate;

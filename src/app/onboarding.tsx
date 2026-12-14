@@ -16,7 +16,7 @@ import { colors, type } from '../theme';
 const SLIDES = [
   { title: 'Stories that run with you', body: 'Arielle tells you the history of the places you run past, in a warm, natural voice.' },
   { title: 'Tap a story to hear it now', body: 'Open any route and tap ▶ on a story. It plays right away, wherever you are.' },
-  { title: 'Or turn on auto-play', body: 'Tap Start auto-play and put your phone in your pocket. Each story starts by itself when you reach its spot. Your location is only used during a run and never leaves your phone.' },
+  { title: 'Or turn on auto-play', body: 'Tap Start auto-play, put on your own music if you like, and pocket your phone. At each spot Arielle lowers your music, tells the story, then lets it play on. Your location is only used during a run and never leaves your phone.' },
 ];
 
 export default function Onboarding() {

@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import type { Route, Story } from '../data/routes';
 import { distance, LatLng, pathLength, pointAt, projectOnPath } from './geo';
 import { ENJOY_LINE, EXPLORE_INTRO, introLine } from './lines';
+import { startRunLocation } from './runLocation';
 import { stravaTypicalSpeed } from './strava';
 
 /** GPS speed once it is steady; before that, the runner's usual Strava pace, or an easy jog. */
@@ -263,7 +264,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
 
   // Start the location source.
   useEffect(() => {
-    let sub: Location.LocationSubscription | undefined;
+    let sub: { remove(): void } | undefined;
     let demoTimer: ReturnType<typeof setInterval> | undefined;
     let cancelled = false;
     const r = s.current;
@@ -331,13 +332,17 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
           } else {
             intro();
           }
-          sub = await Location.watchPositionAsync(
-            { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 3, timeInterval: 1000 },
-            (loc) => {
-              if (loc.coords.accuracy && loc.coords.accuracy > 60) return;
-              onPosition({ lat: loc.coords.latitude, lng: loc.coords.longitude }, loc.timestamp || Date.now(), loc.coords.speed);
-            },
-          );
+          // Keeps going with the screen locked or another app in front, so Arielle can
+          // cut in over the runner's own music at each landmark.
+          const started = await startRunLocation((fix) => {
+            if (fix.accuracy && fix.accuracy > 60) return;
+            onPosition({ lat: fix.lat, lng: fix.lng }, fix.at, fix.speed);
+          });
+          if (cancelled) {
+            started.remove();
+            return;
+          }
+          sub = started;
           setState((p) => ({ ...p, status: 'running' }));
         } catch (e: any) {
           setState((p) => ({ ...p, status: 'error', message: e?.message ?? 'Location is unavailable.' }));

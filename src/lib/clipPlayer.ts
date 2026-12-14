@@ -8,8 +8,12 @@ export type Clip = {
   remove(): void;
 };
 
-export function createClip(source: number, rate: number, volume: number, onEnd: () => void): Clip {
-  const p = createAudioPlayer(source);
+/**
+ * keepSessionOpen: leave the audio session active when this clip ends, so other apps' music
+ * stays lowered until the next clip of the same line starts. Releasing the clip lets it go.
+ */
+export function createClip(source: number, rate: number, volume: number, onEnd: () => void, keepSessionOpen = false): Clip {
+  const p = createAudioPlayer(source, { keepAudioSessionActive: keepSessionOpen });
   p.setPlaybackRate(rate, 'high');
   p.volume = volume;
   let ended = false;

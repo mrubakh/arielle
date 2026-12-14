@@ -3,6 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { loadStrava, syncStrava } from '../lib/strava';
+// Registers the run's background location task at startup, as the task manager requires.
+import '../lib/runLocation';
 
 import { colors } from '../theme';
 

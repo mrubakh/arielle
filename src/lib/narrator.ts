@@ -115,19 +115,44 @@ export function speak(text: string, rate: number, onDone: () => void, voice?: st
     Speech.stop();
     ensureAudioMode();
     let i = 0;
-    const playPiece = () => {
-      if (finished) return;
-      if (i >= clips.length) return doneOnce();
+    // Pieces of one line overlap by a moment (the next starts before the last is released),
+    // and all but the last keep the audio session open, so the runner's own music stays
+    // lowered for the whole line instead of popping back up between sentences.
+    const drop = (clip?: Clip) => {
+      if (!clip) return;
+      if (clip === current) releaseCurrent();
+      else
+        try {
+          clip.remove();
+        } catch {}
+    };
+    const playPiece = (prev?: Clip) => {
+      if (finished) return drop(prev);
+      if (i >= clips.length) {
+        drop(prev);
+        return doneOnce();
+      }
       try {
         const pos = currentSettings()?.voiceVolume ?? 1;
-        const clip: Clip = createClip(clips[i++], rate, voiceVolumeFor(pos), () => {
-          if (clip !== current) return;
-          releaseCurrent();
-          setTimeout(playPiece, 120);
-        });
+        const last = i === clips.length - 1;
+        const clip: Clip = createClip(
+          clips[i++],
+          rate,
+          voiceVolumeFor(pos),
+          () => {
+            if (clip !== current) return;
+            setTimeout(() => playPiece(clip), 120);
+          },
+          !last,
+        );
         current = clip;
         clip.play();
+        if (prev)
+          try {
+            prev.remove();
+          } catch {}
       } catch {
+        drop(prev);
         releaseCurrent();
         doneOnce();
       }
