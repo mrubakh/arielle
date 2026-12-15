@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 
 import type { Route, Story } from '../data/routes';
 import { distance, LatLng, pathLength, pointAt, projectOnPath } from './geo';
-import { distanceSentence, ENJOY_LINE, EXPLORE_INTRO, GO_FAR, GO_INTRO, introLine } from './lines';
+import { ENJOY_LINE, EXPLORE_INTRO, GO_FAR, GO_INTRO, introLine } from './lines';
 import { nearestPool, poolStory, PoolStory } from '../data/pool';
 import { startRunLocation } from './runLocation';
 import { stravaTypicalSpeed } from './strava';
@@ -347,7 +347,8 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
       } else if (mode === 'explore') {
         line = EXPLORE_INTRO;
       } else if (isGo && firstIn !== undefined) {
-        line = `${GO_INTRO} ${firstIn > GO_FAR_M ? GO_FAR : distanceSentence(firstIn, unitsMi)}`;
+        // Just a hello, then quiet until the first landmark.
+        line = firstIn > GO_FAR_M ? `${GO_INTRO} ${GO_FAR}` : GO_INTRO;
       } else if (isGo) {
         line = GO_INTRO;
       }

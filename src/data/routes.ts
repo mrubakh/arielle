@@ -223,108 +223,108 @@ export const ROUTES: Route[] = [
         title: 'The Greensward Plan',
         at: p(40.7683, -73.9806),
         short:
-          'Welcome to Central Park. In 1858 Frederick Law Olmsted and Calvert Vaux won a design competition with a plan they called Greensward. Almost everything you’ll run past today was built by hand.',
+          "Quick question. What do you do with eight hundred acres of swamp, rocks, and pig farms? In 1858, two guys named Frederick Law Olmsted and Calvert Vaux had an answer, and they won a city contest with it. They called it Greensward. Then crews spent years blasting rock and hauling in millions of cartloads of dirt. So that hill you're about to run up? Built on purpose. That lake? Dug by hand. Nearly everything wild in here is fake. It's the best fake in New York.",
         long:
-          'Welcome to Central Park. In 1858 a superintendent named Frederick Law Olmsted and an architect named Calvert Vaux won a public design competition with a plan they called Greensward. The land was rocky and swampy, so crews moved millions of cartloads of earth and stone and planted thousands of trees. Nearly every hill, lake and meadow on this loop was shaped on purpose. The man on horseback at the corner behind you is part of the USS Maine monument, for the sailors lost when that ship exploded in Havana harbor in 1898.',
+          "Quick question. What do you do with eight hundred acres of swamp, rocks, and pig farms? In 1858, two guys named Frederick Law Olmsted and Calvert Vaux had an answer, and they won a city contest with it. They called it Greensward. Then crews spent years blasting rock and hauling in millions of cartloads of dirt. So that hill you're about to run up? Built on purpose. That lake? Dug by hand. Nearly everything wild in here is fake. It's the best fake in New York.",
       },
       {
         id: 'wollman',
         title: 'The Pond and Gapstow Bridge',
         at: p(40.767, -73.9727),
         short:
-          'To your right is the Pond, and the stone arch over it’s Gapstow Bridge. The stone version went up in 1896, replacing a wooden one. It’s one of the most photographed spots in the city.',
+          "See that stone bridge over the pond? That's Gapstow Bridge, one of the most photographed spots in the whole park. And here's the twist: it's the sequel. The first bridge was wood and iron, and it wore out. This stone one went up in 1896. Now look behind it, at those fancy hotels along Central Park South. That exact view has been in about every New York movie you've ever seen. So go ahead. Look famous as you run past.",
         long:
-          'To your right is the Pond, and the stone arch over it’s Gapstow Bridge. The first bridge here was wood and iron. It wore out, and the stone version you can see went up in 1896. With the hotels of Central Park South behind it, it’s one of the most photographed views in New York. Just north of the Pond is Wollman Rink, where skaters have been circling under the skyline since 1950.',
+          "See that stone bridge over the pond? That's Gapstow Bridge, one of the most photographed spots in the whole park. And here's the twist: it's the sequel. The first bridge was wood and iron, and it wore out. This stone one went up in 1896. Now look behind it, at those fancy hotels along Central Park South. That exact view has been in about every New York movie you've ever seen. So go ahead. Look famous as you run past.",
       },
       {
         id: 'cat-hill',
         title: 'Cat Hill',
         at: p(40.7755, -73.9675),
         short:
-          'This climb is Cat Hill. Look for the bronze panther crouched on the rocks above you. It’s called Still Hunt, by Edward Kemeys, and it’s been stalking runners since 1883.',
+          "Don't look now, but something's been watching you. Up on the rocks, crouched low, there's a panther. Bronze, thankfully. A sculptor named Edward Kemeys put it there in 1883, half hidden on purpose, so it would give people a jolt. More than a hundred and forty years later, it still gets them. That's why every runner in the city calls this Cat Hill. So drive your arms. The cat's not chasing you. But pretend it is.",
         long:
-          'This climb is Cat Hill, one of the hills every New York runner knows. Look up at the rocks on your left for a bronze panther crouched and ready to pounce. The sculpture is called Still Hunt, by Edward Kemeys, one of the first American sculptors to specialize in wild animals. It was placed here in 1883, low and half hidden, so it would surprise people walking by. It still does. Keep your arms driving. The top is close.',
+          "Don't look now, but something's been watching you. Up on the rocks, crouched low, there's a panther. Bronze, thankfully. A sculptor named Edward Kemeys put it there in 1883, half hidden on purpose, so it would give people a jolt. More than a hundred and forty years later, it still gets them. That's why every runner in the city calls this Cat Hill. So drive your arms. The cat's not chasing you. But pretend it is.",
       },
       {
         id: 'cleopatra',
         title: "Cleopatra's Needle",
         at: p(40.7797, -73.9651),
         short:
-          "Behind the Met is the oldest outdoor monument in New York: Cleopatra's Needle, an Egyptian obelisk made around 3,500 years ago. It arrived here in 1881.",
+          "Somewhere behind the Met is the oldest thing in New York. Older than the city. Older than the country. Older than Cleopatra, actually, so the name Cleopatra's Needle is a total lie. It's an Egyptian obelisk, carved around 1450 BC. Egypt gave it to the United States, and in 1881 it crossed the Atlantic. Then someone had to move a couple hundred tons of granite across Manhattan. Their plan? Roll it on cannonballs. It took months. So whatever your run feels like today, it's easier than that.",
         long:
-          "Just west of here, behind the Metropolitan Museum, stands the oldest outdoor monument in New York. Cleopatra's Needle is a granite obelisk carved in Egypt around 1450 BC, for the pharaoh Thutmose the Third. It's far older than Cleopatra. Egypt gave it to the United States, and in 1881 it was shipped across the Atlantic, rolled through Manhattan on cannonballs, and raised on the hill where it stands today.",
+          "Somewhere behind the Met is the oldest thing in New York. Older than the city. Older than the country. Older than Cleopatra, actually, so the name Cleopatra's Needle is a total lie. It's an Egyptian obelisk, carved around 1450 BC. Egypt gave it to the United States, and in 1881 it crossed the Atlantic. Then someone had to move a couple hundred tons of granite across Manhattan. Their plan? Roll it on cannonballs. It took months. So whatever your run feels like today, it's easier than that.",
       },
       {
         id: 'lebow',
         title: "Engineers' Gate and Fred Lebow",
         at: p(40.7846, -73.9597),
         short:
-          "This is Engineers' Gate, the starting line of countless New York Road Runners races. Nearby stands a statue of Fred Lebow, founder of the New York City Marathon, checking his watch.",
+          "The first New York City Marathon cost one dollar to enter. It was 1970, it was laps of this park, and 127 people showed up. Only 55 finished. The guy who organized it, Fred Lebow, handed out old bowling trophies as prizes. Twenty-two years later, after a brain cancer diagnosis, he finally ran his own race, with nine-time champion Grete Waitz beside him the whole way. That's him in bronze near the gate, still checking his watch. Go on. Give him a split worth timing.",
         long:
-          "This is Engineers' Gate at 90th Street, the starting line for many New York Road Runners races. Nearby is a bronze statue of Fred Lebow, the man who founded the New York City Marathon, looking down at his watch. Lebow loved this park. In 1992, while recovering from brain cancer, he ran his own marathon one last time, side by side with his friend, the nine-time winner Grete Waitz.",
+          "The first New York City Marathon cost one dollar to enter. It was 1970, it was laps of this park, and 127 people showed up. Only 55 finished. The guy who organized it, Fred Lebow, handed out old bowling trophies as prizes. Twenty-two years later, after a brain cancer diagnosis, he finally ran his own race, with nine-time champion Grete Waitz beside him the whole way. That's him in bronze near the gate, still checking his watch. Go on. Give him a split worth timing.",
       },
       {
         id: 'mcgowns',
         title: "McGown's Pass",
         at: p(40.7942, -73.953),
         short:
-          "You're passing McGown's Pass, an old route between hills. British troops camped here during the Revolution, and New Yorkers built forts here in the War of 1812.",
+          "Picture this hill covered in redcoats. During the Revolution, British and Hessian troops camped right up here. Then, in 1814, the city panicked that the British were coming back, and volunteers from all over New York grabbed shovels and rushed up here to build forts. They dug, and dug, and dug. And then? The British never showed up. Not one shot. So if your legs feel like they're working hard on this hill for no reason, you're carrying on a proud local tradition.",
         long:
-          "You're running through McGown's Pass, once the main road between the hills at the north end of Manhattan. During the Revolutionary War, British and Hessian troops camped on these heights. Then in 1814, afraid the British would come back, New Yorkers hurried to build forts up here, including one called Fort Fish. The forts never saw battle, but this end of the park still feels wilder, with rock, woods and hills.",
+          "Picture this hill covered in redcoats. During the Revolution, British and Hessian troops camped right up here. Then, in 1814, the city panicked that the British were coming back, and volunteers from all over New York grabbed shovels and rushed up here to build forts. They dug, and dug, and dug. And then? The British never showed up. Not one shot. So if your legs feel like they're working hard on this hill for no reason, you're carrying on a proud local tradition.",
       },
       {
         id: 'conservatory',
         title: 'Conservatory Garden and the Meer',
         at: p(40.796, -73.9536),
         short:
-          "Off to your right is the Conservatory Garden, the park's only formal garden, entered through gates that once stood at a Vanderbilt mansion. Beyond it's the Harlem Meer.",
+          "Here's a secret most runners blow right past. Tucked off to the side, behind tall iron gates, there's a hidden formal garden. Six acres of fountains and flowers. And those gates? They used to guard a Vanderbilt mansion on Fifth Avenue. The richest family in America, and now their front gate lets anybody in for free. Just north is the Harlem Meer. Meer is Dutch for lake. So, technically, it's called the Harlem Lake Lake. Nobody tell them.",
         long:
-          "Off to your right are two hidden gems. The Conservatory Garden is the only formal garden in Central Park, six acres of fountains and flower beds. You enter through tall iron gates that once stood in front of the Vanderbilt mansion on Fifth Avenue. Just north is the Harlem Meer, Dutch for lake. Rest here on a cool-down day. For now, get ready. The biggest hill of the loop is next.",
+          "Here's a secret most runners blow right past. Tucked off to the side, behind tall iron gates, there's a hidden formal garden. Six acres of fountains and flowers. And those gates? They used to guard a Vanderbilt mansion on Fifth Avenue. The richest family in America, and now their front gate lets anybody in for free. Just north is the Harlem Meer. Meer is Dutch for lake. So, technically, it's called the Harlem Lake Lake. Nobody tell them.",
       },
       {
         id: 'harlem-hill',
         title: 'Harlem Hill and the first marathon',
         at: p(40.7988, -73.9562),
         short:
-          'This is Harlem Hill. In 1970 the first New York City Marathon was run entirely inside this park, over and over this very hill. 127 people started. 55 finished. The entry fee was one dollar.',
+          "Feel that? That's Harlem Hill, and it's mean. Now imagine running it over and over. In 1970 the very first New York City Marathon was just laps of this park. 127 people paid one dollar to enter, and only 55 finished. The winner, a firefighter named Gary Muhrcke, kept charging up this hill while people walking their dogs wondered what on earth was going on. Today, more than fifty thousand people finish that race. And it all started right here. Short steps. You've got this.",
         long:
-          'This is Harlem Hill, the toughest climb on the loop. In September 1970 the very first New York City Marathon was run entirely inside Central Park, lap after lap, up this hill again and again. 127 runners paid a one dollar entry fee. Only 55 finished. The winner was a firefighter named Gary Muhrcke. Today more than fifty thousand people finish the race each year. Every one of them started here. Short steps, lean in, and own this hill.',
+          "Feel that? That's Harlem Hill, and it's mean. Now imagine running it over and over. In 1970 the very first New York City Marathon was just laps of this park. 127 people paid one dollar to enter, and only 55 finished. The winner, a firefighter named Gary Muhrcke, kept charging up this hill while people walking their dogs wondered what on earth was going on. Today, more than fifty thousand people finish that race. And it all started right here. Short steps. You've got this.",
       },
       {
         id: 'blockhouse',
         title: 'The Blockhouse',
         at: p(40.7966, -73.9598),
         short:
-          'Hidden in the woods to your left is the Blockhouse, a stone fort from 1814. It’s the oldest building in Central Park, older than the park itself.',
+          "Somewhere up in those woods, there's a tiny stone fort. It's the oldest building in Central Park, built in 1814 to guard the city from the British. Here's the funny part. It's older than the park by more than forty years, and nobody ever fired a single shot from it. Olmsted and Vaux could have knocked it down. Instead, they kept it as a ruin, hidden in the trees, like a secret level in a video game. Go find it someday when you're not in a hurry.",
         long:
-          'Hidden on the rocky hill to your left is the Blockhouse, a small stone fort built in 1814 to guard the city during the War of 1812. It’s the oldest building in Central Park, older than the park by more than forty years. No shots were ever fired from it. Olmsted and Vaux decided to keep it as a ruin in the woods, so their park would have a sense of history built in from the start.',
+          "Somewhere up in those woods, there's a tiny stone fort. It's the oldest building in Central Park, built in 1814 to guard the city from the British. Here's the funny part. It's older than the park by more than forty years, and nobody ever fired a single shot from it. Olmsted and Vaux could have knocked it down. Instead, they kept it as a ruin, hidden in the trees, like a secret level in a video game. Go find it someday when you're not in a hurry.",
       },
       {
         id: 'seneca',
         title: 'Seneca Village',
         at: p(40.7838, -73.9692),
         short:
-          'You’re running past the site of Seneca Village, a community founded in 1825 where many Black New Yorkers owned land and could vote. The city took it in 1857 to build this park.',
+          "Here's something most people running past have no idea about. Right around here, a whole neighborhood used to stand. It was called Seneca Village. Starting in 1825, it was one of the first places in New York where Black families could own land, and owning land meant Black men here could vote. By the 1850s it had a few hundred people, churches, and a school. Then the city decided it wanted a park. In 1857, everyone was forced out, and the village came down. The grass you're running past was their front yards.",
         long:
-          'You’re running past the site of Seneca Village. Starting in 1825, it grew into a community of a few hundred people, most of them African American, along with Irish and German immigrants. Owning property here meant Black men could meet the requirement to vote in New York. The village had homes, churches and a school. In 1857 the city took the land by eminent domain to build Central Park, and the residents were forced out. Today markers along the paths tell their story.',
+          "Here's something most people running past have no idea about. Right around here, a whole neighborhood used to stand. It was called Seneca Village. Starting in 1825, it was one of the first places in New York where Black families could own land, and owning land meant Black men here could vote. By the 1850s it had a few hundred people, churches, and a school. Then the city decided it wanted a park. In 1857, everyone was forced out, and the village came down. The grass you're running past was their front yards.",
       },
       {
         id: 'strawberry',
         title: 'Strawberry Fields',
         at: p(40.7757, -73.9752),
         short:
-          'To your right is Strawberry Fields, dedicated in 1985 to John Lennon, who lived across the street at the Dakota. Look for the round mosaic that says Imagine.',
+          "That quiet garden coming up is Strawberry Fields. John Lennon lived right across the street, in the Dakota, that spooky, castle-looking building, and he walked in this part of the park all the time. After he died, Yoko Ono helped turn this corner into a memorial, and it opened in 1985. In the middle there's a round mosaic with one word on it: Imagine. Almost any day you come by, someone's playing a Beatles song next to it. Usually a little off-key. It's perfect.",
         long:
-          'To your right is Strawberry Fields, a quiet, tree-filled corner dedicated to John Lennon in 1985. Lennon lived across the street in the Dakota and often walked in this part of the park. Yoko Ono helped create the memorial. Its centerpiece is a round black and white mosaic with a single word: Imagine. On most days you’ll find flowers on it, and someone playing a guitar nearby.',
+          "That quiet garden coming up is Strawberry Fields. John Lennon lived right across the street, in the Dakota, that spooky, castle-looking building, and he walked in this part of the park all the time. After he died, Yoko Ono helped turn this corner into a memorial, and it opened in 1985. In the middle there's a round mosaic with one word on it: Imagine. Almost any day you come by, someone's playing a Beatles song next to it. Usually a little off-key. It's perfect.",
       },
       {
         id: 'tavern',
         title: 'The sheep of Sheep Meadow',
         at: p(40.7718, -73.978),
         short:
-          'That building on your right, Tavern on the Green, was built in 1870 as a barn for sheep. A real flock grazed on Sheep Meadow until 1934. You’re almost home.',
+          "Tavern on the Green is one of the fanciest restaurants in New York. It's also, technically, a barn. It was built in 1870 for an actual flock of sheep. Every morning a shepherd walked them across the road to graze on Sheep Meadow. That's how the park mowed its lawn. The sheep had the run of the place until 1934, when they got shipped out and the barn started serving dinner instead. So if you ever eat there, just know: you're sitting where the sheep used to sleep.",
         long:
-          'That building on your right is Tavern on the Green, but it started life in 1870 as a sheepfold, a barn for an actual flock of sheep. Every morning a shepherd led them across the drive to graze on Sheep Meadow, which kept the grass trimmed. The sheep stayed until 1934, when they were sent away and the barn became a restaurant. You’re less than half a mile from the finish. Bring it home strong.',
+          "Tavern on the Green is one of the fanciest restaurants in New York. It's also, technically, a barn. It was built in 1870 for an actual flock of sheep. Every morning a shepherd walked them across the road to graze on Sheep Meadow. That's how the park mowed its lawn. The sheep had the run of the place until 1934, when they got shipped out and the barn started serving dinner instead. So if you ever eat there, just know: you're sitting where the sheep used to sleep.",
       },
     ],
   },
@@ -344,18 +344,18 @@ export const ROUTES: Route[] = [
         title: 'A billion gallons',
         at: reservoirPath[1],
         short:
-          'This reservoir was finished in 1862 and holds about a billion gallons of water. It was built to store water carried to the city by the Croton Aqueduct.',
+          "You're running around a billion gallons of water that nobody drinks. This reservoir was finished in 1862 to store water that traveled more than forty miles from the Croton River, back when New York was desperate for clean water after deadly cholera outbreaks. It was retired in 1993, but the water stayed. So now it's basically the city's biggest, most beautiful, totally useless bathtub. And runners have been circling it like sharks ever since.",
         long:
-          'You’re running around a lake that was built by hand. The reservoir was finished in 1862, covers about 106 acres, and holds roughly a billion gallons of water. It stored fresh water carried more than forty miles from the Croton River by aqueduct, at a time when the city was desperate for clean water after cholera outbreaks. It was taken out of use in 1993, but the water stayed.',
+          "You're running around a billion gallons of water that nobody drinks. This reservoir was finished in 1862 to store water that traveled more than forty miles from the Croton River, back when New York was desperate for clean water after deadly cholera outbreaks. It was retired in 1993, but the water stayed. So now it's basically the city's biggest, most beautiful, totally useless bathtub. And runners have been circling it like sharks ever since.",
       },
       {
         id: 'res-jackie',
         title: 'Jacqueline Kennedy Onassis',
         at: reservoirPath[13],
         short:
-          'In 1994 the reservoir was renamed for Jacqueline Kennedy Onassis, who lived nearby on Fifth Avenue and often ran on this very track.',
+          "If you'd run this track early in the morning back in the day, you might have passed a former First Lady. Jacqueline Kennedy Onassis lived a few blocks away on Fifth Avenue, and she jogged right here. She also helped save Grand Central Terminal from being torn down, which is a pretty good side project. After she died in 1994, the city named this reservoir after her. So, yes. You are currently running laps around Jackie O.",
         long:
-          'In 1994 the reservoir was renamed for Jacqueline Kennedy Onassis. She lived a few blocks away on Fifth Avenue and was often seen running on this path, usually early in the morning. She also fought to protect New York landmarks, including Grand Central Terminal. Look east and you can see the apartment buildings of Fifth Avenue lined up along the park.',
+          "If you'd run this track early in the morning back in the day, you might have passed a former First Lady. Jacqueline Kennedy Onassis lived a few blocks away on Fifth Avenue, and she jogged right here. She also helped save Grand Central Terminal from being torn down, which is a pretty good side project. After she died in 1994, the city named this reservoir after her. So, yes. You are currently running laps around Jackie O.",
       },
       {
         id: 'res-lebow',
@@ -371,18 +371,18 @@ export const ROUTES: Route[] = [
         title: 'The North Gatehouse',
         at: reservoirPath[25],
         short:
-          'The stone building ahead is a gatehouse. Workers once used the machinery inside to control the flow of water in and out of the reservoir.',
+          "Those stone buildings by the water look like tiny castles. They're not. Inside, workers used to crank giant valves to send water out to the city. Not glamorous. But here's the payoff. From the north end, turn and look south. The whole Midtown skyline lines up over the water. It's one of the best views in New York, and the only way to get it is to be right here, running. So take a second and look. You've earned it.",
         long:
-          'The stone buildings around the edge of the reservoir are gatehouses. Inside, workers turned huge valves to control how water flowed in from the aqueduct and out to the city’s pipes. From the north end you get one of the best skyline views in New York, with the towers of Midtown rising over the water. Take a second and look south.',
+          "Those stone buildings by the water look like tiny castles. They're not. Inside, workers used to crank giant valves to send water out to the city. Not glamorous. But here's the payoff. From the north end, turn and look south. The whole Midtown skyline lines up over the water. It's one of the best views in New York, and the only way to get it is to be right here, running. So take a second and look. You've earned it.",
       },
       {
         id: 'res-bridle',
         title: 'The bridle path',
         at: reservoirPath[38],
         short:
-          'The dirt path just below you is the bridle path. It was built for horseback riders, and it winds through the park for about four and a half miles.',
+          "See that dirt path below you? That's the bridle path, built for horses, and it winds for about four and a half miles. Back in the day, rich New Yorkers trotted around here to see and be seen. The horses are mostly gone now, but the dirt stayed, and runners figured out it's some of the softest ground in Manhattan. So if your knees are filing a complaint, hop down there. They'll thank you.",
         long:
-          'Just below the running track is the bridle path, a soft dirt trail built for horseback riders. It winds for about four and a half miles through the park. Horses are rare now, but runners love it because it’s easy on the legs. If your knees want a break on the next lap, this is the place.',
+          "See that dirt path below you? That's the bridle path, built for horses, and it winds for about four and a half miles. Back in the day, rich New Yorkers trotted around here to see and be seen. The horses are mostly gone now, but the dirt stayed, and runners figured out it's some of the softest ground in Manhattan. So if your knees are filing a complaint, hop down there. They'll thank you.",
       },
     ],
   },
@@ -402,36 +402,36 @@ export const ROUTES: Route[] = [
         title: 'The Angel of the Waters',
         at: p(40.774, -73.9708),
         short:
-          'The statue on Bethesda Fountain is the Angel of the Waters, unveiled in 1873. Its sculptor, Emma Stebbins, was the first woman commissioned to make a major public artwork in New York.',
+          "The angel on top of that fountain is a bit of a trailblazer. She's the Angel of the Waters, from 1873, and her sculptor, Emma Stebbins, was the first woman ever hired to make a major public artwork in New York. The angel is basically a thank-you note for clean water, celebrating the aqueduct that finally gave the city something safe to drink. And under the terrace, the ceiling is covered in thousands of colorful tiles. Most people walk right past them. Now you won't.",
         long:
-          'The bronze statue on top of Bethesda Fountain is the Angel of the Waters, unveiled in 1873. Its sculptor, Emma Stebbins, was the first woman to receive a commission for a major public work of art in New York City. The angel celebrates the Croton Aqueduct, which brought clean water to the city in 1842. The tiled arcade under the terrace is one of the most beautiful ceilings in the city. Take a look on your way back.',
+          "The angel on top of that fountain is a bit of a trailblazer. She's the Angel of the Waters, from 1873, and her sculptor, Emma Stebbins, was the first woman ever hired to make a major public artwork in New York. The angel is basically a thank-you note for clean water, celebrating the aqueduct that finally gave the city something safe to drink. And under the terrace, the ceiling is covered in thousands of colorful tiles. Most people walk right past them. Now you won't.",
       },
       {
         id: 'heart-bow',
         title: 'Bow Bridge',
         at: p(40.7758, -73.9718),
         short:
-          'This is Bow Bridge, a cast iron bridge completed in 1862 and named for its curve, like the bow of a violin. It has appeared in countless films.',
+          "This is Bow Bridge, and it's been in more movies than most actors. It's cast iron, from 1862, and it's named for its curve, like the bow of a violin. It's also where a ridiculous number of people get engaged. So, quick check: if someone in front of you is down on one knee, maybe swing wide. On the far side is the Ramble, a deliberately wild maze of woods where it's surprisingly easy to get lost. Even for New Yorkers.",
         long:
-          'This is Bow Bridge, completed in 1862 and designed by Calvert Vaux and Jacob Wrey Mould. It’s made of cast iron and named for its graceful curve, like the bow of a violin or an archer. It crosses the Lake and connects the busy south of the park with the Ramble, a deliberately wild woodland. It’s been in dozens of films, and many marriage proposals.',
+          "This is Bow Bridge, and it's been in more movies than most actors. It's cast iron, from 1862, and it's named for its curve, like the bow of a violin. It's also where a ridiculous number of people get engaged. So, quick check: if someone in front of you is down on one knee, maybe swing wide. On the far side is the Ramble, a deliberately wild maze of woods where it's surprisingly easy to get lost. Even for New Yorkers.",
       },
       {
         id: 'heart-belvedere',
         title: 'Belvedere Castle',
         at: p(40.7794, -73.9691),
         short:
-          "Belvedere Castle sits on Vista Rock, the second highest point in the park. Since 1919 it's been home to the weather station behind Central Park's official readings.",
+          "There's a castle up on those rocks, and it was built for no reason. Seriously. Calvert Vaux designed Belvedere Castle just to be a lookout. Belvedere means beautiful view. But in 1919 it got a real job: weather station. So when the news says it's ninety degrees in Central Park, those readings come from right around here. Next time your run is brutally hot, you know exactly who to blame.",
         long:
-          'Up on the rocks is Belvedere Castle. Belvedere means beautiful view in Italian. Calvert Vaux designed it as a lookout, a castle built purely for fun. Since 1919 it has housed a weather station, and when you hear the temperature in Central Park on the news, the readings come from instruments near here. Climb it someday. The view over Turtle Pond and the Great Lawn is worth it.',
+          "There's a castle up on those rocks, and it was built for no reason. Seriously. Calvert Vaux designed Belvedere Castle just to be a lookout. Belvedere means beautiful view. But in 1919 it got a real job: weather station. So when the news says it's ninety degrees in Central Park, those readings come from right around here. Next time your run is brutally hot, you know exactly who to blame.",
       },
       {
         id: 'heart-lawn',
         title: 'The Great Lawn',
         at: p(40.7813, -73.9665),
         short:
-          'The Great Lawn was once a reservoir. It was drained in the 1930s and filled in. In 1981 about half a million people sat here for Simon and Garfunkel.',
+          "Here's a weird one. This giant lawn used to be a lake. A whole reservoir sat right here until the city drained it in the 1930s and filled it in. Then, in 1981, about half a million people packed onto it for a free Simon and Garfunkel reunion concert. Half a million people. That's more than live in most American cities, all sitting on top of an old reservoir, listening to two guys and a guitar.",
         long:
-          'This huge open field was once water. The original receiving reservoir sat here until it was drained in the 1930s and filled in. It became the Great Lawn, one of the most famous concert grounds in the world. In 1981 about half a million people filled it for a free reunion concert by Simon and Garfunkel. Today it’s ball fields, picnics, and the Metropolitan Opera on summer nights.',
+          "Here's a weird one. This giant lawn used to be a lake. A whole reservoir sat right here until the city drained it in the 1930s and filled it in. Then, in 1981, about half a million people packed onto it for a free Simon and Garfunkel reunion concert. Half a million people. That's more than live in most American cities, all sitting on top of an old reservoir, listening to two guys and a guitar.",
       },
       {
         id: 'heart-needle',
