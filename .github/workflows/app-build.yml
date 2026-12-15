@@ -13,6 +13,7 @@ on:
           - android-apk
           - ios-testflight
           - both
+          - ios-send-latest
 
 # Apple identifiers (not secrets): the "Arielle CI" App Store Connect key and the team.
 env:
@@ -37,7 +38,7 @@ jobs:
       - name: Link the Expo project (creates it the first time)
         run: eas init --non-interactive --force
       - name: Android install file (APK)
-        if: inputs.target != 'ios-testflight'
+        if: inputs.target == 'android-apk' || inputs.target == 'both'
         run: eas build --platform android --profile preview --non-interactive --no-wait
       # iPhone: uses the App Store Connect team API key "Arielle CI 2" (Admin). Only its .p8
       # text is secret (ASC_API_KEY_P8); the IDs below are identifiers, set in env at the top.
@@ -68,7 +69,7 @@ jobs:
       # EAS makes the signing certificate and profile only in interactive mode, so the
       # first time this answers its prompts (see the script). Later runs find them ready.
       - name: iPhone signing
-        if: inputs.target != 'android-apk'
+        if: inputs.target == 'ios-testflight' || inputs.target == 'both'
         env:
           CI: 'false'
           EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc.p8
@@ -80,7 +81,7 @@ jobs:
           command -v expect >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq expect >/dev/null; }
           expect scripts/ci/ios-credentials.exp
       - name: iPhone build
-        if: inputs.target != 'android-apk'
+        if: inputs.target == 'ios-testflight' || inputs.target == 'both'
         env:
           EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc.p8
           EXPO_ASC_KEY_ID: ${{ env.ASC_KEY_ID }}
