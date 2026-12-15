@@ -469,63 +469,63 @@ export const ROUTES: Route[] = [
         title: 'The second masterpiece',
         at: prospectPath[0],
         short:
-          'Welcome to Prospect Park. Frederick Law Olmsted and Calvert Vaux designed it right after Central Park, and many people think they got it even better the second time. The arch behind you honors the Union soldiers and sailors of the Civil War.',
+          "Here's a little Brooklyn gossip. After Olmsted and Vaux finished Central Park, Brooklyn, which was still its own city back then, hired them to do it again. And a lot of people think the sequel is better. Fewer roads cutting through, more room to breathe. Don't tell Manhattan. That giant arch at Grand Army Plaza honors the Union soldiers and sailors of the Civil War, and its architect, John Duncan, also designed Grant's Tomb. So if you're keeping score, that's one man, two very serious monuments.",
         long:
-          'Welcome to Prospect Park. After Central Park, Frederick Law Olmsted and Calvert Vaux were hired to build a park for Brooklyn, which was still its own city. Work began in the 1860s, and with fewer roads cutting across it, many people think they got it even better the second time. The huge arch behind you, at Grand Army Plaza, is the Soldiers and Sailors Arch, dedicated in 1892 to the Union forces of the Civil War. Its architect, John Duncan, also designed Grant’s Tomb.',
+          "Here's a little Brooklyn gossip. After Olmsted and Vaux finished Central Park, Brooklyn, which was still its own city back then, hired them to do it again. And a lot of people think the sequel is better. Fewer roads cutting through, more room to breathe. Don't tell Manhattan. That giant arch at Grand Army Plaza honors the Union soldiers and sailors of the Civil War, and its architect, John Duncan, also designed Grant's Tomb. So if you're keeping score, that's one man, two very serious monuments.",
       },
       {
         id: 'pp-meadow',
         title: 'The Long Meadow',
         at: prospectPath[2],
         short:
-          'Off to your left is the Long Meadow, about ninety acres of open lawn. It runs for nearly a mile, which makes it one of the longest meadows in any American city park.',
+          "That huge lawn is the Long Meadow, about ninety acres, almost a mile long. And it's playing a trick on you. Olmsted and Vaux shaped it so you can never quite see the far end, which makes it feel even bigger than it is. Sneaky. For years, a flock of sheep did the mowing, with a real shepherd watching over them. Now the sheep are gone and it belongs to dogs, frisbees, and half of Brooklyn on a summer Saturday.",
         long:
-          'Off to your left is the Long Meadow, about ninety acres of rolling lawn that runs for nearly a mile. Olmsted and Vaux shaped it so you can never quite see the far end, which makes it feel even bigger than it is. For years a flock of sheep kept the grass short, with a shepherd to watch over them. Today it belongs to dogs, picnics and pickup soccer, and on a summer weekend it’s the backyard of half of Brooklyn.',
+          "That huge lawn is the Long Meadow, about ninety acres, almost a mile long. And it's playing a trick on you. Olmsted and Vaux shaped it so you can never quite see the far end, which makes it feel even bigger than it is. Sneaky. For years, a flock of sheep did the mowing, with a real shepherd watching over them. Now the sheep are gone and it belongs to dogs, frisbees, and half of Brooklyn on a summer Saturday.",
       },
       {
         id: 'pp-litchfield',
         title: 'Litchfield Villa',
         at: prospectPath[4],
         short:
-          'Just up the slope on your right is Litchfield Villa, an Italian-style mansion from 1857. It was here before the park, and today it’s the Brooklyn office of the Parks Department.',
+          "See the fancy house with the towers up the slope? That's Litchfield Villa, from 1857. A railroad and real estate guy named Edwin Litchfield owned a lot of this land, and he built himself an Italian-style country mansion. Then the city decided it wanted a park, and bought the land right out from under him. The house survived, though. Today it's the Brooklyn headquarters of the Parks Department. So the people who mow the Long Meadow get to commute to a mansion.",
         long:
-          'Just up the slope on your right is Litchfield Villa, built in 1857 for Edwin Litchfield, a railroad and real estate man who owned much of this land. The architect, Alexander Jackson Davis, gave it towers and arches in the style of an Italian country house. When the city bought the land for the park, the villa stayed. Today it’s the Brooklyn headquarters of the Parks Department, so the people who mow the Long Meadow work right here.',
+          "See the fancy house with the towers up the slope? That's Litchfield Villa, from 1857. A railroad and real estate guy named Edwin Litchfield owned a lot of this land, and he built himself an Italian-style country mansion. Then the city decided it wanted a park, and bought the land right out from under him. The house survived, though. Today it's the Brooklyn headquarters of the Parks Department. So the people who mow the Long Meadow get to commute to a mansion.",
       },
       {
         id: 'pp-lake',
         title: 'The Lake and the Peristyle',
         at: prospectPath[13],
         short:
-          'The water on your left is the Lake, about sixty acres and dug entirely by hand. The columned shelter by the shore is the Peristyle, designed by McKim, Mead and White.',
+          "Everything about this lake is fake, in the best way. It's about sixty acres, and every bit of it was dug by hand. It's also the only lake in all of Brooklyn. By the shore there's a shelter ringed with tall columns, the Peristyle, designed by the same firm that built the old Penn Station. Basically, it's a very elegant place to get out of the sun. This flat stretch is the perfect spot to settle into your pace.",
         long:
-          'The water on your left is the Lake, about sixty acres and dug entirely by hand. It’s the only lake in Brooklyn. Near the shore stands the Peristyle, a shelter ringed with tall columns, designed by McKim, Mead and White, the firm behind the old Penn Station. It was built in the early 1900s as a place to rest out of the sun, and it has looked over the water ever since. This flat stretch along the south end is a good spot to settle into your pace.',
+          "Everything about this lake is fake, in the best way. It's about sixty acres, and every bit of it was dug by hand. It's also the only lake in all of Brooklyn. By the shore there's a shelter ringed with tall columns, the Peristyle, designed by the same firm that built the old Penn Station. Basically, it's a very elegant place to get out of the sun. This flat stretch is the perfect spot to settle into your pace.",
       },
       {
         id: 'pp-lefferts',
         title: 'Lefferts Historic House',
         at: prospectPath[17],
         short:
-          'Over to your right is Lefferts Historic House, a Dutch farmhouse from the 1780s. It was moved into the park in 1918 to save it from demolition.',
+          "That old Dutch farmhouse over there has a wild past. The Lefferts family farmed in Flatbush for generations. During the Revolution, their first house got burned down, so they built this one in the 1780s. Then, in 1918, the city wanted to tear it down. So the family gave it away, and it was moved into the park to save it. A whole house, relocated. Now it's a little museum where kids can try farm life in old Brooklyn. Churning butter is harder than running. Probably.",
         long:
-          'Over to your right is Lefferts Historic House. The Lefferts family farmed in Flatbush for generations. Their first house was burned during the Revolutionary War, and they built this one in the 1780s with a sloping Dutch roof and a long front porch. In 1918 the family gave it to the city, and it was rolled into the park to save it from demolition. It’s now a small museum where kids can try out farm life in old Brooklyn.',
+          "That old Dutch farmhouse over there has a wild past. The Lefferts family farmed in Flatbush for generations. During the Revolution, their first house got burned down, so they built this one in the 1780s. Then, in 1918, the city wanted to tear it down. So the family gave it away, and it was moved into the park to save it. A whole house, relocated. Now it's a little museum where kids can try farm life in old Brooklyn. Churning butter is harder than running. Probably.",
       },
       {
         id: 'pp-battle',
         title: 'Battle Pass',
         at: prospectPath[18],
         short:
-          'You’re running through Battle Pass. In August 1776, American troops guarded this gap in the hills against the British, in the Battle of Brooklyn, the biggest battle of the Revolutionary War.',
+          "August 1776. You're George Washington, and the biggest battle of the whole Revolution is about to happen right here. Your army holds this ridge. Your soldiers chop down a huge oak tree to block this exact road. Feeling good? Bad news. That night, the British march all the way around the far end of the ridge and hit you from behind. The Americans lost badly. But a few nights later, they escaped across the East River, hidden by fog. So the war kept going, and so should you.",
         long:
-          'You’re running through Battle Pass. In August 1776, George Washington’s army tried to hold the ridge that runs through this park against the British, in the Battle of Brooklyn, the largest battle of the whole Revolutionary War. Americans cut down a huge old oak to block this road. But the British marched around the far end of the ridge at night and surprised them from behind. The Americans lost the battle, then escaped across the East River in fog a few nights later, and the war went on.',
+          "August 1776. You're George Washington, and the biggest battle of the whole Revolution is about to happen right here. Your army holds this ridge. Your soldiers chop down a huge oak tree to block this exact road. Feeling good? Bad news. That night, the British march all the way around the far end of the ridge and hit you from behind. The Americans lost badly. But a few nights later, they escaped across the East River, hidden by fog. So the war kept going, and so should you.",
       },
       {
         id: 'pp-hill',
         title: 'The hill home',
         at: prospectPath[20],
         short:
-          'This is the hill. It climbs most of the way back to Grand Army Plaza, and every Brooklyn runner knows it. Shorten your stride and stay tall.',
+          "Okay. This is the hill. Every runner in Brooklyn knows it, and every runner in Brooklyn has complained about it. It climbs almost all the way back to Grand Army Plaza. The Brooklyn Half Marathon has started near here for years, and thousands of people meet this hill early, while they still think they're fresh. Short stride. Stand tall. Let your arms do some of the work. The arch will show up sooner than you think.",
         long:
-          'This is the hill. It climbs most of the way back to Grand Army Plaza, and every Brooklyn runner knows it by heart. The Brooklyn Half Marathon has started near here for years, with a lap of this park before heading south to the boardwalk at Coney Island. Shorten your stride, stay tall, and let your arms do some work. The arch will be in sight before you know it.',
+          "Okay. This is the hill. Every runner in Brooklyn knows it, and every runner in Brooklyn has complained about it. It climbs almost all the way back to Grand Army Plaza. The Brooklyn Half Marathon has started near here for years, and thousands of people meet this hill early, while they still think they're fresh. Short stride. Stand tall. Let your arms do some of the work. The arch will show up sooner than you think.",
       },
     ],
   },
@@ -545,63 +545,63 @@ export const ROUTES: Route[] = [
         title: 'Pier A',
         at: greenwayPath[0],
         short:
-          'You’re starting at Pier A, built in the 1880s for the harbor police and fire boats. Its clock tower was dedicated in 1919 as one of the first World War One memorials in the country. Look south for the Statue of Liberty.',
+          "That old pier with the clock tower is Pier A, one of the oldest piers left in Manhattan. It was built in the 1880s for the harbor police, and later it housed the fire department's boats. In 1919, the clock tower was dedicated to the soldiers of World War One, one of the first memorials like that in the country. Before you head north, look out past the water. Yep. That's the Statue of Liberty. Not a bad backdrop for a run.",
         long:
-          'You’re starting at Pier A, one of the oldest piers left in Manhattan. It was built in the 1880s for the harbor police and later housed the fire department’s boats. In 1919 its clock tower was dedicated to the soldiers of World War One, one of the first such memorials in the country. Before you head north, look out past the water. That’s the Statue of Liberty.',
+          "That old pier with the clock tower is Pier A, one of the oldest piers left in Manhattan. It was built in the 1880s for the harbor police, and later it housed the fire department's boats. In 1919, the clock tower was dedicated to the soldiers of World War One, one of the first memorials like that in the country. Before you head north, look out past the water. Yep. That's the Statue of Liberty. Not a bad backdrop for a run.",
       },
       {
         id: 'gw-landfill',
         title: 'A neighborhood made of dirt',
         at: greenwayPath[3],
         short:
-          'Everything on your right is landfill. Battery Park City sits on ground that used to be river, built partly from earth dug out for the original World Trade Center.',
+          "Here's a fun one. Everything on your right used to be river. In the late 1960s, crews dug the foundations for the original World Trade Center and had to put more than a million cubic yards of dirt and rock somewhere. So they dumped a lot of it right here, in the Hudson. Today, about ninety acres of apartments, parks, and marinas sit on top of it. It's called Battery Park City, and it's basically a whole neighborhood made out of leftovers.",
         long:
-          'Everything on your right is landfill. Fifty years ago, this was open river. When crews dug the foundations for the original World Trade Center in the late 1960s, they moved more than a million cubic yards of earth and rock. Much of it was dumped here, behind a wall in the Hudson, along with sand dredged from the harbor. Today about ninety acres of apartments, parks and marinas, called Battery Park City, stand on top of it.',
+          "Here's a fun one. Everything on your right used to be river. In the late 1960s, crews dug the foundations for the original World Trade Center and had to put more than a million cubic yards of dirt and rock somewhere. So they dumped a lot of it right here, in the Hudson. Today, about ninety acres of apartments, parks, and marinas sit on top of it. It's called Battery Park City, and it's basically a whole neighborhood made out of leftovers.",
       },
       {
         id: 'gw-highway',
         title: 'The highway that fell down',
         at: greenwayPath[6],
         short:
-          'The road beside you replaced an elevated highway. In 1973 part of it collapsed under a dump truck, and after years of fighting, the waterfront became this park instead.',
+          "The road next to you has a dramatic past. For decades, an elevated highway ran along here, high above the piers. Then, in 1973, a section near Gansevoort Street collapsed under a dump truck. Yes, really. The whole highway got shut down. A plan called Westway would have buried a new one under landfill, but people fought it in court for years, and it died in 1985. So instead of a highway, they built a park. The path you're on is the winner of a very long argument.",
         long:
-          'The busy road beside you has a strange history. For decades an elevated highway ran along here, high above the piers. In 1973 a section near Gansevoort Street collapsed under a dump truck, and the whole thing was shut down. A plan called Westway would have buried a new highway in landfill, but it was fought in court for years and dropped in 1985. Instead, the state and city created Hudson River Park, and the old piers became the lawns and paths you’re running on.',
+          "The road next to you has a dramatic past. For decades, an elevated highway ran along here, high above the piers. Then, in 1973, a section near Gansevoort Street collapsed under a dump truck. Yes, really. The whole highway got shut down. A plan called Westway would have buried a new one under landfill, but people fought it in court for years, and it died in 1985. So instead of a highway, they built a park. The path you're on is the winner of a very long argument.",
       },
       {
         id: 'gw-pier40',
         title: 'Pier 40',
         at: greenwayPath[7],
         short:
-          'The giant square building on the water is Pier 40. It opened in the 1960s for Holland America ocean liners, and now it holds soccer fields on its roof.',
+          "That giant square building on the water is Pier 40. It opened in the early sixties as a fancy terminal for ocean liners. Perfect timing, right? Except jet planes showed up at almost the same moment and stole all the passengers. Within a couple of decades, the ships were gone. So what do you do with a huge, empty ship terminal? You fill it with cars. It's mostly a parking garage now, with soccer fields in the middle and on the roof. Kids play ball over the river.",
         long:
-          'The giant square building out on the water is Pier 40, at the foot of Houston Street. It opened in the early 1960s as a terminal for Holland America ocean liners, just as jet planes were stealing their passengers. Within a couple of decades the ships were gone. Today the pier is mostly a parking garage, with sports fields in its middle and on its roof, where kids from all over the city play soccer and baseball over the river.',
+          "That giant square building on the water is Pier 40. It opened in the early sixties as a fancy terminal for ocean liners. Perfect timing, right? Except jet planes showed up at almost the same moment and stole all the passengers. Within a couple of decades, the ships were gone. So what do you do with a huge, empty ship terminal? You fill it with cars. It's mostly a parking garage now, with soccer fields in the middle and on the roof. Kids play ball over the river.",
       },
       {
         id: 'gw-pier54',
         title: 'The Titanic survivors',
         at: greenwayPath[10],
         short:
-          'The island of tulip-shaped columns is Little Island, built where Pier 54 stood. In April 1912 the ship Carpathia docked here with the survivors of the Titanic.',
+          "Look for the floating garden on those tulip-shaped columns. That's Little Island, and it stands where Pier 54 used to be. On a rainy night in April 1912, a ship called the Carpathia docked right here, carrying about seven hundred survivors of the Titanic. Crowds waited in total silence. And three years later, the Lusitania left from this same pier on her final voyage. Today the only piece left of the old pier is its rusty steel entrance arch, just inland. Look for it.",
         long:
-          'The floating garden on tulip-shaped columns is Little Island, opened in 2021. It sits where Pier 54 used to be, the Cunard Line pier. On a rainy night in April 1912, the ship Carpathia docked here carrying about seven hundred survivors of the Titanic, while crowds waited in silence. Three years later, the Lusitania left from this same pier on her final voyage. Only the old steel entrance arch of Pier 54 survives, just inland from the island.',
+          "Look for the floating garden on those tulip-shaped columns. That's Little Island, and it stands where Pier 54 used to be. On a rainy night in April 1912, a ship called the Carpathia docked right here, carrying about seven hundred survivors of the Titanic. Crowds waited in total silence. And three years later, the Lusitania left from this same pier on her final voyage. Today the only piece left of the old pier is its rusty steel entrance arch, just inland. Look for it.",
       },
       {
         id: 'gw-chelsea',
         title: 'Chelsea Piers',
         at: greenwayPath[11],
         short:
-          'Chelsea Piers was built in 1910 for the largest ocean liners in the world. The Titanic was meant to dock here. Today it’s a giant sports complex.',
+          "This long row of buildings is Chelsea Piers. It was finished in 1910 for the biggest ocean liners in the world. And the most famous ship that was supposed to dock here? The Titanic. She never made it. As ships got even bigger, they moved north to longer piers, and these slowly fell apart. Now it's a giant sports complex, with ice rinks, a golf driving range, and climbing walls. So where people once waited for their luggage, they now wait for their turn on the ice.",
         long:
-          'This long row of buildings is Chelsea Piers, finished in 1910 for the biggest ocean liners in the world, from the White Star and Cunard lines. The Titanic was headed here when she sank. As ships grew even larger, they moved north to longer piers, and these slowly fell apart. In the 1990s they were rebuilt as a sports complex, with ice rinks, a golf driving range and climbing walls where the luggage halls used to be.',
+          "This long row of buildings is Chelsea Piers. It was finished in 1910 for the biggest ocean liners in the world. And the most famous ship that was supposed to dock here? The Titanic. She never made it. As ships got even bigger, they moved north to longer piers, and these slowly fell apart. Now it's a giant sports complex, with ice rinks, a golf driving range, and climbing walls. So where people once waited for their luggage, they now wait for their turn on the ice.",
       },
       {
         id: 'gw-intrepid',
         title: 'The Intrepid',
         at: greenwayPath[15],
         short:
-          'That aircraft carrier is the Intrepid. It fought in World War Two, picked up astronauts from the sea in the 1960s, and has been a museum here since 1982. Nice run.',
+          "That enormous gray ship is the Intrepid, an aircraft carrier from 1943. She survived kamikaze attacks in the Pacific. Then, in the 1960s, she got a new job: fishing astronauts out of the ocean after their space flights. Since 1982, she's been a museum, with fighter jets on her deck and the space shuttle Enterprise parked up top. So, yes, there's a space shuttle on a warship on the Hudson. Just a normal day in New York.",
         long:
-          'That huge gray ship is the Intrepid, an aircraft carrier launched in 1943. She survived kamikaze attacks in the Pacific, and in the 1960s she plucked astronauts out of the ocean after their space flights. Since 1982 she has been a museum, with fighter jets on deck and the space shuttle Enterprise in a pavilion up top. This is the end of the route. Four miles along the river, from the Battery to here. Nice run.',
+          "That enormous gray ship is the Intrepid, an aircraft carrier from 1943. She survived kamikaze attacks in the Pacific. Then, in the 1960s, she got a new job: fishing astronauts out of the ocean after their space flights. Since 1982, she's been a museum, with fighter jets on her deck and the space shuttle Enterprise parked up top. So, yes, there's a space shuttle on a warship on the Hudson. Just a normal day in New York.",
       },
     ],
   },
