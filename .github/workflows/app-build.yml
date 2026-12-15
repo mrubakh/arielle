@@ -65,6 +65,20 @@ jobs:
             fi
           fi
           openssl pkey -in "$OUT" -noout 2>/dev/null || { echo "::error::ASC_API_KEY_P8 is not a readable private key. Paste the whole text of AuthKey_${ASC_KEY_ID}.p8 again."; exit 1; }
+      # EAS makes the signing certificate and profile only in interactive mode, so the
+      # first time this answers its prompts (see the script). Later runs find them ready.
+      - name: iPhone signing
+        if: inputs.target != 'android-apk'
+        env:
+          CI: 'false'
+          EXPO_ASC_API_KEY_PATH: ${{ runner.temp }}/asc.p8
+          EXPO_ASC_KEY_ID: ${{ env.ASC_KEY_ID }}
+          EXPO_ASC_ISSUER_ID: ${{ env.ASC_ISSUER_ID }}
+          EXPO_APPLE_TEAM_ID: ${{ env.APPLE_TEAM_ID }}
+          EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+        run: |
+          command -v expect >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq expect >/dev/null; }
+          expect scripts/ci/ios-credentials.exp
       - name: iPhone build
         if: inputs.target != 'android-apk'
         env:
