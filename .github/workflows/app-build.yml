@@ -16,7 +16,7 @@ on:
 
 # Apple identifiers (not secrets): the "Arielle CI" App Store Connect key and the team.
 env:
-  ASC_KEY_ID: H9T4N44M78
+  ASC_KEY_ID: V6K3YYZY48
   ASC_ISSUER_ID: 41ba3e81-0795-40cb-883a-808a5b234b9b
   APPLE_TEAM_ID: 99WD8S74V5
 
@@ -39,7 +39,7 @@ jobs:
       - name: Android install file (APK)
         if: inputs.target != 'ios-testflight'
         run: eas build --platform android --profile preview --non-interactive --no-wait
-      # iPhone: uses the App Store Connect team API key "Arielle CI" (Admin). Only its .p8
+      # iPhone: uses the App Store Connect team API key "Arielle CI 2" (Admin). Only its .p8
       # text is secret (ASC_API_KEY_P8); the IDs below are identifiers, set in env at the top.
       # With it, EAS makes the signing certificate and profile itself, so no Mac is needed.
       - name: Apple key file
