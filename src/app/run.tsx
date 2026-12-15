@@ -10,6 +10,7 @@ import { RouteMap } from '../components/RouteMap';
 import { Button, Card } from '../components/ui';
 import { Waveform } from '../components/Waveform';
 import { getRoute } from '../data/routes';
+import { nearestPool } from '../data/pool';
 import { distance, formatDistance, formatDuration, formatPace, formatShortDistance, LatLng, projectOnPath } from '../lib/geo';
 import { RunRecord, saveRun, Settings, useSettings } from '../lib/storage';
 import { RunRecap } from '../components/RunRecap';
@@ -36,7 +37,7 @@ function Run({ settings }: { settings: Settings }) {
   const [ended, setEnded] = useState(false);
   const startedAt = useRef(new Date().toISOString()).current;
 
-  const title = route ? route.name : 'Explore anywhere';
+  const title = route ? route.name : mode === 'go' ? 'Free run' : 'Explore anywhere';
   const modeLabel = mode === 'demo' ? 'Demo run' : mode === 'explore' ? 'Exploring' : 'Auto-play is on';
 
   const [record, setRecord] = useState<RunRecord | null>(null);
@@ -45,7 +46,7 @@ function Run({ settings }: { settings: Settings }) {
     const step = Math.max(1, Math.ceil(state.trail.length / 300));
     const run: RunRecord = {
       id: String(Date.now()),
-      routeId: route?.id ?? 'explore',
+      routeId: route?.id ?? (mode === 'go' ? 'go' : 'explore'),
       title,
       date: startedAt,
       mode,
@@ -119,7 +120,15 @@ function Run({ settings }: { settings: Settings }) {
                 activeId={np?.id}
               />
             ) : (
-              <Radar width={w - 40} height={mapH} position={state.position} places={state.nearby} playedIds={state.played.map((p) => p.id)} units={settings.units} />
+              <Radar
+                width={w - 40}
+                height={mapH}
+                position={state.position}
+                places={mode === 'go' && state.position && !state.nearby.length ? poolPlaces(state.position) : state.nearby}
+                playedIds={state.played.map((p) => p.id)}
+                units={settings.units}
+                range={mode === 'go' ? 800 : 500}
+              />
             )}
             {state.status === 'starting' && (
               <View style={styles.overlay}>
@@ -156,7 +165,7 @@ function Run({ settings }: { settings: Settings }) {
               <Text style={[type.dim, { marginTop: 10 }]}>
                 {state.upNext
                   ? `Next: ${state.upNext.title}, ${formatShortDistance(state.upNext.inM, settings.units)} away.`
-                  : mode === 'explore'
+                  : mode === 'explore' || mode === 'go'
                     ? state.message ?? 'Looking for places with a story near you…'
                     : 'You have heard every story on this route. Keep going!'}
               </Text>
@@ -234,11 +243,17 @@ function RoundBtn({ label, glyph, onPress }: { label: string; glyph: string; onP
 }
 
 /** For Explore Anywhere: you in the middle, nearby story places around you. */
-function Radar({ width, height, position, places, playedIds, units }: { width: number; height: number; position?: LatLng; places: NearbyPlace[]; playedIds: string[]; units: 'mi' | 'km' }) {
+/** Written stories near you, in the radar's shape. */
+function poolPlaces(at: LatLng): NearbyPlace[] {
+  return nearestPool(at)
+    .slice(0, 12)
+    .map(({ story, m }) => ({ id: story.id, title: story.title, at: story.at, text: story.short, distanceM: m }));
+}
+
+function Radar({ width, height, position, places, playedIds, units, range = 500 }: { width: number; height: number; position?: LatLng; places: NearbyPlace[]; playedIds: string[]; units: 'mi' | 'km'; range?: number }) {
   const cx = width / 2;
   const cy = height / 2;
   const maxR = Math.min(width, height) / 2 - 18;
-  const range = 500;
   const pts = useMemo(() => {
     if (!position) return [];
     return places.slice(0, 12).map((p) => {
@@ -248,7 +263,7 @@ function Radar({ width, height, position, places, playedIds, units }: { width: n
       const ang = Math.atan2(dy, dx);
       return { ...p, x: cx + Math.cos(ang) * d * maxR, y: cy - Math.sin(ang) * d * maxR, d: distance(position, p.at) };
     });
-  }, [places, position, cx, cy, maxR]);
+  }, [places, position, cx, cy, maxR, range]);
   return (
     <Svg width={width} height={height} accessibilityLabel="Places with stories near you">
       {[1, 0.66, 0.33].map((f) => (

@@ -57,7 +57,7 @@ export default function Journal() {
               <View style={{ flex: 1 }}>
                 <Text style={type.label}>
                   {new Date(r.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-                  {r.mode === 'demo' ? ' · Demo' : r.mode === 'explore' ? ' · Explore' : ''}
+                  {r.mode === 'demo' ? ' · Demo' : r.mode === 'explore' ? ' · Explore' : r.mode === 'go' ? ' · Free run' : ''}
                 </Text>
                 <Text style={[type.h2, { marginTop: 4 }]}>{r.title}</Text>
                 <Text style={[type.dim, { marginTop: 4 }]}>

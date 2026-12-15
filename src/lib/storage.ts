@@ -24,7 +24,7 @@ export type RunRecord = {
   routeId: string;
   title: string;
   date: string;
-  mode: 'live' | 'demo' | 'explore';
+  mode: 'live' | 'demo' | 'explore' | 'go';
   distanceM: number;
   durationS: number;
   stories: string[];
@@ -113,4 +113,29 @@ export async function updateRun(id: string, patch: Partial<RunRecord>): Promise<
 export async function deleteRun(id: string): Promise<void> {
   const runs = await loadRuns();
   await AsyncStorage.setItem(RUNS_KEY, JSON.stringify(runs.filter((r) => r.id !== id)));
+}
+
+const HEARD_KEY = 'arielle.heard.v1';
+let heardCache: Record<string, number> | null = null;
+
+/** When each story was last heard, story id to epoch ms. Lets Arielle pick what you have heard least. */
+export async function loadHeard(): Promise<Record<string, number>> {
+  if (heardCache) return heardCache;
+  try {
+    const raw = await AsyncStorage.getItem(HEARD_KEY);
+    heardCache = raw ? JSON.parse(raw) : {};
+  } catch {
+    heardCache = {};
+  }
+  return heardCache!;
+}
+
+export function heardNow(): Record<string, number> {
+  return heardCache ?? {};
+}
+
+export async function markHeard(id: string): Promise<void> {
+  const h = await loadHeard();
+  h[id] = Date.now();
+  await AsyncStorage.setItem(HEARD_KEY, JSON.stringify(h)).catch(() => {});
 }

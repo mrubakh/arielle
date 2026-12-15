@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteMap } from '../components/RouteMap';
 import { Card } from '../components/ui';
 import { ROUTES } from '../data/routes';
+import { STORY_POOL } from '../data/pool';
 import { Wordmark } from '../components/Wordmark';
 import { routeForUsualRun } from '../components/StravaCard';
 import { useStrava } from '../lib/strava';
@@ -51,19 +52,28 @@ export default function Home() {
         </View>
         <Text style={[type.dim, { fontSize: 17, marginTop: 4 }]}>Stories that run with you.</Text>
 
-        <Card style={{ marginTop: 18 }}>
-          <Text style={type.label}>How it works</Text>
-          <View style={styles.howRow}>
-            <Text style={styles.howIcon}>▶</Text>
-            <Text style={[type.body, { flex: 1 }]}>Pick a route and tap any story to hear it now.</Text>
-          </View>
-          <View style={styles.howRow}>
-            <Text style={styles.howIcon}>◉</Text>
-            <Text style={[type.body, { flex: 1 }]}>Or start auto-play, pocket your phone, and each story plays when you reach it.</Text>
-          </View>
-        </Card>
+        {/* The one main action: start running, stories come as you pass them. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go. Start a run. Arielle tells a story whenever you pass a landmark."
+          onPress={() => router.push({ pathname: '/run', params: { mode: 'go' } })}
+          style={({ pressed }) => [{ marginTop: 18, transform: [{ scale: pressed ? 0.985 : 1 }] }]}
+        >
+          <LinearGradient colors={['#20402C', '#0F1E15']} style={styles.goCard}>
+            <View style={styles.goButton}>
+              <Text style={styles.goText}>Go</Text>
+            </View>
+            <Text style={[type.h2, { marginTop: 18, textAlign: 'center' }]}>Just start running</Text>
+            <Text style={[type.dim, { marginTop: 6, textAlign: 'center', maxWidth: 340 }]}>
+              Put on your music and go wherever you like. Arielle lowers it and tells you a story whenever you pass a landmark.
+            </Text>
+            <Text style={[type.label, { marginTop: 14, color: colors.accent, textAlign: 'center' }]}>
+              {STORY_POOL.length} stories in Central Park, on the Hudson, and in Prospect Park
+            </Text>
+          </LinearGradient>
+        </Pressable>
 
-        <Text style={[type.label, { marginTop: 24, marginBottom: 10 }]}>Pick a route</Text>
+        <Text style={[type.label, { marginTop: 28, marginBottom: 10 }]}>Or follow a route</Text>
         {ROUTES.map((r) => {
           const fits = fit?.id === r.id;
           return (
@@ -92,7 +102,7 @@ export default function Home() {
           </Pressable>
           );
         })}
-        <Text style={[type.label, { marginTop: 24, marginBottom: 10 }]}>More ways to listen</Text>
+        <Text style={[type.label, { marginTop: 24, marginBottom: 10 }]}>New here?</Text>
         {/* Hero: demo run */}
         <Pressable
           accessibilityRole="button"
@@ -117,27 +127,8 @@ export default function Home() {
           </LinearGradient>
         </Pressable>
 
-        {/* Explore anywhere */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Explore anywhere. Hear stories about the places around you."
-          onPress={() => router.push({ pathname: '/run', params: { mode: 'explore' } })}
-          style={({ pressed }) => [{ marginTop: 14, opacity: pressed ? 0.9 : 1 }]}
-        >
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={styles.compass}>
-              <Text style={{ fontSize: 26, color: colors.accent }}>✦</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={type.h2}>Explore anywhere</Text>
-              <Text style={type.dim}>Any street, any city. Arielle tells you about the places you pass.</Text>
-            </View>
-            <Text style={{ color: colors.textDim, fontSize: 22 }}>›</Text>
-          </Card>
-        </Pressable>
-
         <Text style={[type.dim, { textAlign: 'center', marginTop: 18, fontSize: 13, color: colors.textFaint }]}>
-          More cities are on the way.
+          Outside these parks, Go tells you about whatever you pass, from Wikipedia.
         </Text>
       </View>
     </ScrollView>
@@ -160,6 +151,9 @@ const styles = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: 20, flexDirection: 'row', gap: 10, minHeight: 230, borderWidth: 1, borderColor: '#2E5038' },
   playPill: { alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 18, marginTop: 16 },
   playText: { color: colors.bg, fontWeight: '800', fontSize: 16 },
+  goCard: { borderRadius: radius.lg, paddingVertical: 28, paddingHorizontal: 20, alignItems: 'center', borderWidth: 1, borderColor: '#2E5038' },
+  goButton: { width: 132, height: 132, borderRadius: 66, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', shadowColor: colors.accent, shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 0 } },
+  goText: { color: colors.bg, fontSize: 44, fontWeight: '800', letterSpacing: 0.5 },
   compass: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
   thumb: { width: 72, height: 92, borderRadius: radius.md, backgroundColor: colors.bgRaised, alignItems: 'center', justifyContent: 'center' },
 });

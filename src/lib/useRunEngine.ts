@@ -5,7 +5,8 @@ import { Platform } from 'react-native';
 
 import type { Route, Story } from '../data/routes';
 import { distance, LatLng, pathLength, pointAt, projectOnPath } from './geo';
-import { ENJOY_LINE, EXPLORE_INTRO, introLine } from './lines';
+import { distanceSentence, ENJOY_LINE, EXPLORE_INTRO, GO_FAR, GO_INTRO, introLine } from './lines';
+import { nearestPool, poolStory, PoolStory } from '../data/pool';
 import { startRunLocation } from './runLocation';
 import { stravaTypicalSpeed } from './strava';
 
@@ -15,10 +16,10 @@ function runnerSpeed(gps: number): number {
   return stravaTypicalSpeed() ?? 2.6;
 }
 import { SpeakHandle, speak, spokenSeconds, stopSpeaking } from './narrator';
-import type { Settings } from './storage';
+import { heardNow, loadHeard, markHeard, type Settings } from './storage';
 import { fetchNearby, NearbyPlace } from './wiki';
 
-export type RunMode = 'live' | 'demo' | 'explore';
+export type RunMode = 'live' | 'demo' | 'explore' | 'go';
 
 export type NowPlaying = { id: string; title: string; text: string; startedAt: number; seconds: number };
 
@@ -46,6 +47,24 @@ type Opts = {
 
 const DEMO_FAST = 22; // demo moves 14x faster between stories, real speed while a story plays
 const RADIUS_FALLBACK = 90;
+/** Free run: a landmark this close starts its story. */
+const GO_RADIUS = 70;
+/** Free run: at least this much music between stories. */
+const GO_GAP_MS = 90_000;
+/** Free run: farther than this from every written story, Arielle reads nearby places from Wikipedia instead. */
+const GO_FAR_M = 5000;
+
+/** Compass bearing from a to b in degrees. */
+function bearing(a: LatLng, b: LatLng): number {
+  const dy = b.lat - a.lat;
+  const dx = (b.lng - a.lng) * Math.cos((a.lat * Math.PI) / 180);
+  return (Math.atan2(dx, dy) * 180) / Math.PI;
+}
+
+function angleBetween(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
 
 export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
   const [state, setState] = useState<RunState>({
@@ -78,7 +97,15 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     fetching: false,
     lap: 0,
     lastAlong: 0,
+    lastEndAt: 0,
+    goChecked: false,
+    wiki: false,
   });
+
+  const isGo = mode === 'go';
+  useEffect(() => {
+    loadHeard().catch(() => {});
+  }, []);
 
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -95,7 +122,10 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     if (route && r.last) {
       const next = nextStory(r.last);
       if (next) upNext = { title: next.story.title, inM: next.ahead };
-    } else if (mode === 'explore' && r.last) {
+    } else if (isGo && !r.wiki && r.last) {
+      const n = nearestPool(r.last, r.played)[0];
+      if (n) upNext = { title: n.story.title, inM: n.m };
+    } else if ((mode === 'explore' || isGo) && r.last) {
       const n = r.nearby.find((p) => !r.played.has(p.id));
       if (n) upNext = { title: n.title, inM: distance(r.last, n.at) };
     }
@@ -148,6 +178,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     r.handle = speak(item.text, rate, () => {
       r.now = undefined;
+      if (!item.id.startsWith('sys-')) r.lastEndAt = Date.now();
       r.handle = undefined;
       publish();
       setTimeout(playNext, 600);
@@ -162,6 +193,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
         if (r.played.has(item.id)) return;
         r.played.add(item.id);
         r.playedList.push({ id: item.id, title: item.title });
+        if (mode !== 'demo') markHeard(item.id).catch(() => {});
       }
       if (front) r.queue.unshift(item);
       else r.queue.push(item);
@@ -189,6 +221,17 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     return spokenSeconds(st.long, rate) + 6 < secondsToNext ? st.long : st.short;
   };
 
+  /** Free run: the long telling unless another story is close enough to be cut off. */
+  const chooseGoText = (st: PoolStory, pos: LatLng): string => {
+    const pref = settingsRef.current.length;
+    if (pref !== 'auto') return pref === 'short' ? st.short : st.long;
+    const r = s.current;
+    const others = nearestPool(pos, r.played).filter((c) => c.story.id !== st.id);
+    const room = others.length ? others[0].m : Infinity;
+    const needed = runnerSpeed(r.speed) * spokenSeconds(st.long, settingsRef.current.rate);
+    return needed < room ? st.long : st.short;
+  };
+
   const checkTriggers = useCallback(
     (pos: LatLng) => {
       const r = s.current;
@@ -205,7 +248,34 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
         const lead = Math.max(35, Math.min(160, runnerSpeed(r.speed) * spokenSeconds(text, settingsRef.current.rate) * 0.3));
         const near = distance(pos, next.story.at) < RADIUS_FALLBACK;
         if (next.ahead <= lead || near) enqueue({ id: next.story.id, title: next.story.title, text });
-      } else if (mode === 'explore') {
+      } else if (isGo && !r.wiki) {
+        if (!r.goChecked) {
+          r.goChecked = true;
+          const first = nearestPool(pos)[0];
+          if (!first || first.m > GO_FAR_M) {
+            r.wiki = true;
+            return;
+          }
+        }
+        if (r.now || r.queue.length) return;
+        if (r.lastEndAt && Date.now() - r.lastEndAt < GO_GAP_MS) return;
+        const near = nearestPool(pos, r.played).filter((c) => c.m < GO_RADIUS);
+        if (!near.length) return;
+        // Prefer the landmark you are running toward, then the story you have heard least lately.
+        const back = r.trail.length > 6 ? r.trail[r.trail.length - 7] : undefined;
+        const heading = back && distance(back, pos) > 8 ? bearing(back, pos) : undefined;
+        const heard = heardNow();
+        const week = 7 * 24 * 3600 * 1000;
+        const score = (c: { story: PoolStory; m: number }) => {
+          let v = c.m;
+          if (heading !== undefined && c.m > 15 && angleBetween(heading, bearing(pos, c.story.at)) > 100) v += 60;
+          const last = heard[c.story.id];
+          if (last && Date.now() - last < week) v += 40;
+          return v;
+        };
+        const pick = near.sort((a, b) => score(a) - score(b))[0].story;
+        enqueue({ id: pick.id, title: pick.title, text: chooseGoText(pick, pos) });
+      } else if (mode === 'explore' || isGo) {
         const moved = r.lastFetchAt ? distance(pos, r.lastFetchAt) : Infinity;
         if (!r.fetching && (moved > 150 || Date.now() - r.lastFetchTime > 60000)) {
           r.fetching = true;
@@ -276,6 +346,10 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
         line = introLine(route.name, route.stories.length, firstIn, unitsMi);
       } else if (mode === 'explore') {
         line = EXPLORE_INTRO;
+      } else if (isGo && firstIn !== undefined) {
+        line = `${GO_INTRO} ${firstIn > GO_FAR_M ? GO_FAR : distanceSentence(firstIn, unitsMi)}`;
+      } else if (isGo) {
+        line = GO_INTRO;
       }
       enqueue({ id: `sys-intro-${Date.now()}`, title: 'Arielle', text: line }, true);
     };
@@ -327,7 +401,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
           if (first) {
             const pos = { lat: first.coords.latitude, lng: first.coords.longitude };
             const firstStory = route ? nextStory(pos) : undefined;
-            intro(firstStory?.ahead);
+            intro(isGo ? nearestPool(pos)[0]?.m ?? Infinity : firstStory?.ahead);
             onPosition(pos, Date.now(), first.coords.speed);
           } else {
             intro();
@@ -354,6 +428,8 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     const clock = setInterval(() => {
       if (mode !== 'demo' && !r.paused && r.last) {
         r.elapsedS += 1;
+        // Standing still sends no new fixes, so look again once a story ends or the gap passes.
+        if (isGo && !r.now && r.queue.length === 0) checkTriggers(r.last);
         publish();
       }
     }, 1000);
@@ -389,7 +465,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
     const r = s.current;
     const last = r.now ?? (r.playedList.length ? r.playedList[r.playedList.length - 1] : undefined);
     if (!last) return;
-    const story = route?.stories.find((st) => st.id === last.id);
+    const story = route?.stories.find((st) => st.id === last.id) ?? poolStory(last.id);
     const place = r.nearby.find((p) => p.id === last.id);
     const text = story ? story.long : place ? `${place.title}. ${place.text}` : undefined;
     if (!text) return;
@@ -402,7 +478,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
   const playStory = useCallback(
     (id: string) => {
       const r = s.current;
-      const story = route?.stories.find((st) => st.id === id);
+      const story = route?.stories.find((st) => st.id === id) ?? poolStory(id);
       const place = r.nearby.find((p) => p.id === id);
       const item = story
         ? { id: `sys-tap-${id}`, title: story.title, text: story.long }

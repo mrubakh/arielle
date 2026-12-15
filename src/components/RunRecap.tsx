@@ -61,7 +61,7 @@ export function RunRecap({ run, settings, width, saved = true }: { run: RunRecor
         <Stat value={formatPace(pace, settings.units)} label={`Pace /${settings.units}`} />
       </Card>
       <Text style={[type.label, { marginTop: 24, marginBottom: 8 }]}>{run.stories.length} stories heard</Text>
-      {run.stories.length === 0 && <Text style={type.dim}>No stories this time. Try a story route or Explore Anywhere.</Text>}
+      {run.stories.length === 0 && <Text style={type.dim}>No stories this time. Run past a landmark and Arielle will tell you about it.</Text>}
       {run.stories.map((s, i) => (
         <View key={`${s}-${i}`} style={styles.heard}>
           <Text style={{ color: colors.moss, fontWeight: '800' }}>✓</Text>

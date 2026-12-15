@@ -7,6 +7,8 @@
 export const WELCOME = 'Hey, it’s Arielle.';
 export const ENJOY_LINE = 'Hey, it’s Arielle. Have a great run.';
 export const EXPLORE_INTRO = 'Hey, it’s Arielle. Run wherever you like, and whenever you pass somewhere with a good story, I’ll tell you about it.';
+export const GO_INTRO = 'Hey, it’s Arielle. Run wherever you like, and I’ll tell you a story whenever we pass somewhere good.';
+export const GO_FAR = 'There’s nothing with a story close by yet, so I’ll tell you about whatever we pass.';
 export const SETTINGS_PREVIEW = 'Hi, I’m Arielle, your running buddy. Whenever we pass somewhere with a good story, I’ll tell it to you.';
 
 /** Farther than this, Arielle says the first story is "a little way off" instead of a number. */
@@ -36,7 +38,7 @@ export function introLine(routeName: string, storyCount: number, firstInM: numbe
 
 /** Every fixed sentence or line Arielle can say, for pre-recording. */
 export function fixedLines(routes: { name: string; stories: unknown[] }[]): string[] {
-  const out = new Set<string>([ENJOY_LINE, EXPLORE_INTRO, SETTINGS_PREVIEW, WELCOME]);
+  const out = new Set<string>([ENJOY_LINE, EXPLORE_INTRO, GO_INTRO, GO_FAR, SETTINGS_PREVIEW, WELCOME]);
   for (const r of routes) out.add(routeSentence(r.name, r.stories.length));
   out.add('The first one’s just ahead.');
   out.add('The first one’s a little way off.');
