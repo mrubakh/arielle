@@ -48,8 +48,23 @@ jobs:
           P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
           if [ -z "$P8" ]; then echo "::error::Add the ASC_API_KEY_P8 secret: the whole text of the AuthKey .p8 file."; exit 1; fi
-          printf '%s\n' "$P8" | tr -d '\r' > "$RUNNER_TEMP/asc.p8"
-          grep -q 'BEGIN PRIVATE KEY' "$RUNNER_TEMP/asc.p8" || { echo "::error::ASC_API_KEY_P8 should be the whole text of the .p8 file, starting with -----BEGIN PRIVATE KEY-----"; exit 1; }
+          OUT="$RUNNER_TEMP/asc.p8"
+          printf '%s\n' "$P8" | tr -d '\r' > "$OUT"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$OUT"; then
+            # Accept the key body without its header lines, or the whole file base64-encoded.
+            BODY=$(printf '%s' "$P8" | tr -d ' \r\n\t')
+            if printf '%s' "$BODY" | base64 -d 2>/dev/null | grep -q 'BEGIN PRIVATE KEY'; then
+              printf '%s' "$BODY" | base64 -d | tr -d '\r' > "$OUT"
+            elif printf '%s' "$BODY" | grep -Eq '^[A-Za-z0-9+/]{100,}={0,2}$'; then
+              { echo '-----BEGIN PRIVATE KEY-----'; printf '%s' "$BODY" | fold -w 64; echo; echo '-----END PRIVATE KEY-----'; } > "$OUT"
+            else
+              # Describe the shape only (never the text) so it can be fixed.
+              echo "Secret length: ${#P8} characters, lines: $(printf '%s\n' "$P8" | wc -l)"
+              echo "::error::ASC_API_KEY_P8 doesn't look like the .p8 key. Paste the whole text of AuthKey_${ASC_KEY_ID}.p8, starting with -----BEGIN PRIVATE KEY-----"
+              exit 1
+            fi
+          fi
+          openssl pkey -in "$OUT" -noout 2>/dev/null || { echo "::error::ASC_API_KEY_P8 is not a readable private key. Paste the whole text of AuthKey_${ASC_KEY_ID}.p8 again."; exit 1; }
       - name: iPhone build
         if: inputs.target != 'android-apk'
         env:
