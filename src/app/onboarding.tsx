@@ -15,7 +15,7 @@ import { colors, type } from '../theme';
 
 const SLIDES = [
   { title: 'Stories that run with you', body: 'Arielle tells you the history of the places you run past, in a warm, natural voice.' },
-  { title: 'Tap Go and run', body: 'Put on your own music, tap Go, and pocket your phone. Run wherever you like. No route to pick.' },
+  { title: 'Tap Go and run', body: 'Put on your own music or a podcast, tap Go, and pocket your phone. Run wherever you like. No route to pick.' },
   { title: 'Stories find you', body: 'Whenever you pass a landmark, Arielle lowers your music, tells the story, then lets it play on. Your location is only used during a run and never leaves your phone.' },
 ];
 

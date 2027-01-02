@@ -65,7 +65,7 @@ export default function Home() {
             </View>
             <Text style={[type.h2, { marginTop: 18, textAlign: 'center' }]}>Just start running</Text>
             <Text style={[type.dim, { marginTop: 6, textAlign: 'center', maxWidth: 340 }]}>
-              Put on your music and go wherever you like. Arielle lowers it and tells you a story whenever you pass a landmark.
+              Put on your music or a podcast and go wherever you like. Arielle turns it down, tells you a story whenever you pass a landmark, then hands it back.
             </Text>
             <Text style={[type.label, { marginTop: 14, color: colors.accent, textAlign: 'center' }]}>
               {STORY_POOL.length} stories in Central Park, on the Hudson, and in Prospect Park

@@ -4,7 +4,6 @@ import * as Speech from 'expo-speech';
 import { NARRATION, NARRATION_VOICES } from '../data/narration';
 import { currentSettings, loadSettings } from './storage';
 import { clipKey, sentences } from './clipKey';
-import { backgroundIn, backgroundOut } from './ambience';
 
 let preferredVoice: string | undefined;
 let voiceChecked = false;
@@ -56,6 +55,11 @@ function recordingsIn(voice: string, text: string): number[] | undefined {
   return parts.length && parts.every(Boolean) ? parts : undefined;
 }
 
+/** True when Arielle has a real recording of this line (not the device voice). */
+export function hasRecording(text: string): boolean {
+  return !!recordingsFor(text, currentSettings()?.narrator);
+}
+
 function recordingsFor(text: string, voice?: string): number[] | undefined {
   for (const v of voiceOrder(voice)) {
     const r = recordingsIn(v, text);
@@ -101,11 +105,8 @@ export function speak(text: string, rate: number, onDone: () => void, voice?: st
     if (finished) return;
     finished = true;
     clearTimeout(fallback);
-    // Only the latest line controls the music, so an older, replaced line can't stop it.
-    if (myTurn === speakCount) backgroundOut();
     onDone();
   };
-  backgroundIn();
   // Safety net: some browsers never report that speech finished.
   const fallback = setTimeout(doneOnce, (spokenSeconds(text, rate) * 1.8 + 5) * 1000);
 
@@ -191,13 +192,11 @@ export function speak(text: string, rate: number, onDone: () => void, voice?: st
 }
 
 export function stopSpeaking() {
-  backgroundOut(0);
   releaseCurrent();
   Speech.stop();
 }
 
 export function pauseSpeaking() {
-  backgroundOut(0);
   if (current) {
     try {
       current.pause();

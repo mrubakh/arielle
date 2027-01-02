@@ -7,7 +7,6 @@ import { Button, Card, Chip } from '../components/ui';
 import { SpeakHandle, setVoiceVolumeLive, speak } from '../lib/narrator';
 import { useEffect, useRef, useState } from 'react';
 import { SETTINGS_PREVIEW } from '../lib/lines';
-import { BACKGROUNDS, BackgroundKind, applyBackground, endBackgroundPreview, setBackgroundVolumeLive } from '../lib/ambience';
 import { Slider } from '../components/Slider';
 import { StravaCard } from '../components/StravaCard';
 import { useSettings } from '../lib/storage';
@@ -18,13 +17,11 @@ export default function SettingsScreen() {
   const [s, update] = useSettings();
   const [testing, setTesting] = useState(false);
   /** The slider's position while a finger is on it, so the percentage follows live. */
-  const [dragVol, setDragVol] = useState<number | null>(null);
   const [dragVoice, setDragVoice] = useState<number | null>(null);
   const test = useRef<SpeakHandle | undefined>(undefined);
   useEffect(
     () => () => {
       test.current?.stop();
-      endBackgroundPreview();
     },
     [],
   );
@@ -72,31 +69,13 @@ export default function SettingsScreen() {
           <Chip label="Quick" selected={s.rate > 1.05} onPress={() => update({ rate: 1.15 })} />
         </Section>
 
-        <Section title="Story length" note="Auto picks the short or long version so each story ends before the next landmark.">
-          <Chip label="Auto" selected={s.length === 'auto'} onPress={() => update({ length: 'auto' })} />
-          <Chip label="Short" selected={s.length === 'short'} onPress={() => update({ length: 'short' })} />
-          <Chip label="Long" selected={s.length === 'long'} onPress={() => update({ length: 'long' })} />
+        <Section title="Story length" note="Full stories run about a minute. Quick ones are about 25 seconds. If the next landmark is coming up fast, Arielle tells the quick version so she doesn't miss it.">
+          <Chip label="Full" selected={s.length !== 'short'} onPress={() => update({ length: 'auto' })} />
+          <Chip label="Quick" selected={s.length === 'short'} onPress={() => update({ length: 'short' })} />
         </Section>
 
-        <Section title="Background music" note="Plays under stories only, never on its own. Tap one to hear a short sample.">
-          <Chip label="Off" selected={s.background === 'off'} onPress={() => {
-              update({ background: 'off' });
-              applyBackground('off', s.backgroundVolume);
-            }} />
-          {(Object.keys(BACKGROUNDS) as BackgroundKind[]).map((k) => (
-            <Chip
-              key={k}
-              label={BACKGROUNDS[k].label}
-              selected={s.background === k}
-              onPress={() => {
-                update({ background: k });
-                applyBackground(k, s.backgroundVolume);
-              }}
-            />
-          ))}
-        </Section>
         <View style={{ marginTop: 26 }}>
-          <Text style={[type.label, { marginBottom: 4 }]}>Volume</Text>
+          <Text style={[type.label, { marginBottom: 4 }]}>Voice volume</Text>
           <VolumeRow
             label="Voice"
             value={dragVoice ?? s.voiceVolume}
@@ -113,20 +92,6 @@ export default function SettingsScreen() {
               }
             }}
           />
-          {s.background !== 'off' && (
-            <VolumeRow
-              label="Music"
-              value={dragVol ?? s.backgroundVolume}
-              onChange={(v) => {
-                setDragVol(v);
-                setBackgroundVolumeLive(s.background, v);
-              }}
-              onDone={(v) => {
-                update({ backgroundVolume: v });
-                setDragVol(null);
-              }}
-            />
-          )}
         </View>
 
         <Button

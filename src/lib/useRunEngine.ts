@@ -15,7 +15,7 @@ function runnerSpeed(gps: number): number {
   if (gps > 1.2) return gps;
   return stravaTypicalSpeed() ?? 2.6;
 }
-import { SpeakHandle, speak, spokenSeconds, stopSpeaking } from './narrator';
+import { hasRecording, SpeakHandle, speak, spokenSeconds, stopSpeaking } from './narrator';
 import { heardNow, loadHeard, markHeard, type Settings } from './storage';
 import { fetchNearby, NearbyPlace } from './wiki';
 
@@ -47,10 +47,19 @@ type Opts = {
 
 const DEMO_FAST = 22; // demo moves 14x faster between stories, real speed while a story plays
 const RADIUS_FALLBACK = 90;
-/** Free run: a landmark this close starts its story. */
-const GO_RADIUS = 70;
+/** Free run: a landmark this close starts its story, unless the story sets its own radius.
+ *  Generous on purpose: hearing about something a block away beats missing it. */
+const GO_RADIUS = 150;
 /** Free run: at least this much music between stories. */
-const GO_GAP_MS = 90_000;
+const GO_GAP_MS = 45_000;
+/** GPS fixes blurrier than this are ignored. */
+const MAX_FIX_ERROR_M = 100;
+
+/** Prefer the full story, but fall back to the quick one if only the quick one is recorded yet. */
+function fullOrQuick(st: Story): string {
+  if (st.long === st.short || hasRecording(st.long) || !hasRecording(st.short)) return st.long;
+  return st.short;
+}
 /** Free run: farther than this from every written story, Arielle reads nearby places from Wikipedia instead. */
 const GO_FAR_M = 5000;
 
@@ -204,8 +213,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
 
   /** Pace-aware choice between the short and long telling. */
   const chooseText = (st: Story, pos: LatLng): string => {
-    const pref = settingsRef.current.length;
-    if (pref !== 'auto') return pref === 'short' ? st.short : st.long;
+    if (settingsRef.current.length === 'short') return st.short;
     const rate = settingsRef.current.rate;
     const speed = runnerSpeed(s.current.speed);
     // Time until the story after this one.
@@ -218,18 +226,16 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
       if (d > 0) gap = Math.min(gap, d);
     }
     const secondsToNext = gap / speed;
-    return spokenSeconds(st.long, rate) + 6 < secondsToNext ? st.long : st.short;
+    return spokenSeconds(st.long, rate) + 6 < secondsToNext ? fullOrQuick(st) : st.short;
   };
 
-  /** Free run: the long telling unless another story is close enough to be cut off. */
+  /** Free run: the full telling unless another story is close enough to be cut off. */
   const chooseGoText = (st: PoolStory, pos: LatLng): string => {
-    const pref = settingsRef.current.length;
-    if (pref !== 'auto') return pref === 'short' ? st.short : st.long;
-    const r = s.current;
-    const others = nearestPool(pos, r.played).filter((c) => c.story.id !== st.id);
+    if (settingsRef.current.length === 'short') return st.short;
+    // Full by default. Only go quick when another untold landmark is right on top of this one.
+    const others = nearestPool(pos, s.current.played).filter((c) => c.story.id !== st.id);
     const room = others.length ? others[0].m : Infinity;
-    const needed = runnerSpeed(r.speed) * spokenSeconds(st.long, settingsRef.current.rate);
-    return needed < room ? st.long : st.short;
+    return room < 100 ? st.short : fullOrQuick(st);
   };
 
   const checkTriggers = useCallback(
@@ -259,7 +265,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
         }
         if (r.now || r.queue.length) return;
         if (r.lastEndAt && Date.now() - r.lastEndAt < GO_GAP_MS) return;
-        const near = nearestPool(pos, r.played).filter((c) => c.m < GO_RADIUS);
+        const near = nearestPool(pos, r.played).filter((c) => c.m < (c.story.radius ?? GO_RADIUS));
         if (!near.length) return;
         // Prefer the landmark you are running toward, then the story you have heard least lately.
         const back = r.trail.length > 6 ? r.trail[r.trail.length - 7] : undefined;
@@ -410,7 +416,7 @@ export function useRunEngine({ mode, route, settings, demoSpeed = 2.7 }: Opts) {
           // Keeps going with the screen locked or another app in front, so Arielle can
           // cut in over the runner's own music at each landmark.
           const started = await startRunLocation((fix) => {
-            if (fix.accuracy && fix.accuracy > 60) return;
+            if (fix.accuracy && fix.accuracy > MAX_FIX_ERROR_M) return;
             onPosition({ lat: fix.lat, lng: fix.lng }, fix.at, fix.speed);
           });
           if (cancelled) {

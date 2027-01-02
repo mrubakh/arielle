@@ -5,13 +5,8 @@ export type Settings = {
   units: 'mi' | 'km';
   /** Speech rate, 0.8 to 1.2. */
   rate: number;
-  length: 'auto' | 'short' | 'long';
-  /** Background music under stories. */
-  background: 'off' | 'pad' | 'rain' | 'waves' | 'trees';
-  /** Music volume slider position, 0 to 1. */
-  backgroundVolume: number;
-  /** Which volume scale backgroundVolume was saved on; older saves are reset to the middle. */
-  volumeScale?: number;
+  /** auto = the full story, or the quick one when the next landmark is close. short = always quick. */
+  length: 'auto' | 'short';
   /** Voice volume slider position, 0 to 1 (1 is full volume). */
   voiceVolume: number;
   /** Which narrator reads the stories, an id from NARRATION_VOICES. */
@@ -39,7 +34,7 @@ export type RunRecord = {
 const SETTINGS_KEY = 'arielle.settings.v1';
 const RUNS_KEY = 'arielle.runs.v1';
 
-export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', background: 'off', backgroundVolume: 0.5, volumeScale: 2, voiceVolume: 1, narrator: 'matilda', onboarded: false };
+export const DEFAULT_SETTINGS: Settings = { units: 'mi', rate: 1, length: 'auto', voiceVolume: 1, narrator: 'matilda', onboarded: false };
 
 let cache: Settings | null = null;
 const listeners = new Set<(s: Settings) => void>();
@@ -55,13 +50,13 @@ export async function loadSettings(): Promise<Settings> {
     const raw = await AsyncStorage.getItem(SETTINGS_KEY);
     const saved = raw ? JSON.parse(raw) : {};
     cache = { ...DEFAULT_SETTINGS, ...saved };
-    // Piano was removed; anything unknown falls back to no music.
-    if (!['off', 'pad', 'rain', 'waves', 'trees'].includes(cache!.background)) cache!.background = 'off';
-    if (saved.backgroundVolume !== undefined && saved.volumeScale !== 2) {
-      // The old scale topped out far quieter, so an old setting would be nearly silent now.
-      cache!.backgroundVolume = 0.5;
-      cache!.volumeScale = 2;
-    }
+    // Older saves could pick "long"; full is now the default, so it maps to auto.
+    if (cache!.length !== 'short') cache!.length = 'auto';
+    // Background music was removed: Arielle plays over the runner's own music instead.
+    const old = cache as Record<string, unknown>;
+    delete old.background;
+    delete old.backgroundVolume;
+    delete old.volumeScale;
   } catch {
     cache = { ...DEFAULT_SETTINGS };
   }
